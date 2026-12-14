@@ -1,0 +1,6 @@
+dataset,clase,total,entrenamiento,prueba
+iris,setosa,50,40,10
+iris,versicolor,50,40,10
+iris,virginica,50,40,10
+make_moons,Clase 0,150,120,30
+make_moons,Clase 1,150,120,30
