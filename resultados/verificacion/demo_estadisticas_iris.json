@@ -1,0 +1,14 @@
+{
+    "nodos": 9,
+    "nodos_internos": 4,
+    "hojas": 5,
+    "profundidad": 3,
+    "parametros": {
+        "nodos_internos": 4,
+        "hojas": 5,
+        "clases": 3,
+        "variables_y_umbrales": 8,
+        "grados_libertad_probabilidades": 10,
+        "total": 18
+    }
+}

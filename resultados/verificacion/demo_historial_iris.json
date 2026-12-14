@@ -1,0 +1,316 @@
+[
+    [
+        {
+            "ruta": "R",
+            "profundidad": 0,
+            "n_muestras": 120,
+            "impureza": 0.6666666666666667,
+            "prediccion": 0,
+            "probabilidades": [
+                0.3333333333333333,
+                0.3333333333333333,
+                0.3333333333333333
+            ],
+            "es_hoja": true,
+            "hoja_original": false,
+            "variable": null,
+            "umbral": null,
+            "ganancia": 0.0
+        }
+    ],
+    [
+        {
+            "ruta": "R",
+            "profundidad": 0,
+            "n_muestras": 120,
+            "impureza": 0.6666666666666667,
+            "prediccion": 0,
+            "probabilidades": [
+                0.3333333333333333,
+                0.3333333333333333,
+                0.3333333333333333
+            ],
+            "es_hoja": false,
+            "hoja_original": false,
+            "variable": 2,
+            "umbral": 2.45,
+            "ganancia": 0.3333333333333334
+        },
+        {
+            "ruta": "RI",
+            "profundidad": 1,
+            "n_muestras": 40,
+            "impureza": 0.0,
+            "prediccion": 0,
+            "probabilidades": [
+                1.0,
+                0.0,
+                0.0
+            ],
+            "es_hoja": true,
+            "hoja_original": true,
+            "variable": null,
+            "umbral": null,
+            "ganancia": 0.0
+        },
+        {
+            "ruta": "RD",
+            "profundidad": 1,
+            "n_muestras": 80,
+            "impureza": 0.5,
+            "prediccion": 1,
+            "probabilidades": [
+                0.0,
+                0.5,
+                0.5
+            ],
+            "es_hoja": true,
+            "hoja_original": false,
+            "variable": null,
+            "umbral": null,
+            "ganancia": 0.0
+        }
+    ],
+    [
+        {
+            "ruta": "R",
+            "profundidad": 0,
+            "n_muestras": 120,
+            "impureza": 0.6666666666666667,
+            "prediccion": 0,
+            "probabilidades": [
+                0.3333333333333333,
+                0.3333333333333333,
+                0.3333333333333333
+            ],
+            "es_hoja": false,
+            "hoja_original": false,
+            "variable": 2,
+            "umbral": 2.45,
+            "ganancia": 0.3333333333333334
+        },
+        {
+            "ruta": "RI",
+            "profundidad": 1,
+            "n_muestras": 40,
+            "impureza": 0.0,
+            "prediccion": 0,
+            "probabilidades": [
+                1.0,
+                0.0,
+                0.0
+            ],
+            "es_hoja": true,
+            "hoja_original": true,
+            "variable": null,
+            "umbral": null,
+            "ganancia": 0.0
+        },
+        {
+            "ruta": "RD",
+            "profundidad": 1,
+            "n_muestras": 80,
+            "impureza": 0.5,
+            "prediccion": 1,
+            "probabilidades": [
+                0.0,
+                0.5,
+                0.5
+            ],
+            "es_hoja": false,
+            "hoja_original": false,
+            "variable": 3,
+            "umbral": 1.65,
+            "ganancia": 0.40601503759398505
+        },
+        {
+            "ruta": "RDI",
+            "profundidad": 2,
+            "n_muestras": 42,
+            "impureza": 0.13265306122448983,
+            "prediccion": 1,
+            "probabilidades": [
+                0.0,
+                0.9285714285714286,
+                0.07142857142857142
+            ],
+            "es_hoja": true,
+            "hoja_original": false,
+            "variable": null,
+            "umbral": null,
+            "ganancia": 0.0
+        },
+        {
+            "ruta": "RDD",
+            "profundidad": 2,
+            "n_muestras": 38,
+            "impureza": 0.05124653739612173,
+            "prediccion": 2,
+            "probabilidades": [
+                0.0,
+                0.02631578947368421,
+                0.9736842105263158
+            ],
+            "es_hoja": true,
+            "hoja_original": false,
+            "variable": null,
+            "umbral": null,
+            "ganancia": 0.0
+        }
+    ],
+    [
+        {
+            "ruta": "R",
+            "profundidad": 0,
+            "n_muestras": 120,
+            "impureza": 0.6666666666666667,
+            "prediccion": 0,
+            "probabilidades": [
+                0.3333333333333333,
+                0.3333333333333333,
+                0.3333333333333333
+            ],
+            "es_hoja": false,
+            "hoja_original": false,
+            "variable": 2,
+            "umbral": 2.45,
+            "ganancia": 0.3333333333333334
+        },
+        {
+            "ruta": "RI",
+            "profundidad": 1,
+            "n_muestras": 40,
+            "impureza": 0.0,
+            "prediccion": 0,
+            "probabilidades": [
+                1.0,
+                0.0,
+                0.0
+            ],
+            "es_hoja": true,
+            "hoja_original": true,
+            "variable": null,
+            "umbral": null,
+            "ganancia": 0.0
+        },
+        {
+            "ruta": "RD",
+            "profundidad": 1,
+            "n_muestras": 80,
+            "impureza": 0.5,
+            "prediccion": 1,
+            "probabilidades": [
+                0.0,
+                0.5,
+                0.5
+            ],
+            "es_hoja": false,
+            "hoja_original": false,
+            "variable": 3,
+            "umbral": 1.65,
+            "ganancia": 0.40601503759398505
+        },
+        {
+            "ruta": "RDI",
+            "profundidad": 2,
+            "n_muestras": 42,
+            "impureza": 0.13265306122448983,
+            "prediccion": 1,
+            "probabilidades": [
+                0.0,
+                0.9285714285714286,
+                0.07142857142857142
+            ],
+            "es_hoja": false,
+            "hoja_original": false,
+            "variable": 2,
+            "umbral": 4.95,
+            "ganancia": 0.09693877551020412
+        },
+        {
+            "ruta": "RDII",
+            "profundidad": 3,
+            "n_muestras": 38,
+            "impureza": 0.0,
+            "prediccion": 1,
+            "probabilidades": [
+                0.0,
+                1.0,
+                0.0
+            ],
+            "es_hoja": true,
+            "hoja_original": true,
+            "variable": null,
+            "umbral": null,
+            "ganancia": 0.0
+        },
+        {
+            "ruta": "RDID",
+            "profundidad": 3,
+            "n_muestras": 4,
+            "impureza": 0.375,
+            "prediccion": 2,
+            "probabilidades": [
+                0.0,
+                0.25,
+                0.75
+            ],
+            "es_hoja": true,
+            "hoja_original": true,
+            "variable": null,
+            "umbral": null,
+            "ganancia": 0.0
+        },
+        {
+            "ruta": "RDD",
+            "profundidad": 2,
+            "n_muestras": 38,
+            "impureza": 0.05124653739612173,
+            "prediccion": 2,
+            "probabilidades": [
+                0.0,
+                0.02631578947368421,
+                0.9736842105263158
+            ],
+            "es_hoja": false,
+            "hoja_original": false,
+            "variable": 2,
+            "umbral": 4.85,
+            "ganancia": 0.016158818097876115
+        },
+        {
+            "ruta": "RDDI",
+            "profundidad": 3,
+            "n_muestras": 3,
+            "impureza": 0.4444444444444444,
+            "prediccion": 2,
+            "probabilidades": [
+                0.0,
+                0.3333333333333333,
+                0.6666666666666666
+            ],
+            "es_hoja": true,
+            "hoja_original": true,
+            "variable": null,
+            "umbral": null,
+            "ganancia": 0.0
+        },
+        {
+            "ruta": "RDDD",
+            "profundidad": 3,
+            "n_muestras": 35,
+            "impureza": 0.0,
+            "prediccion": 2,
+            "probabilidades": [
+                0.0,
+                0.0,
+                1.0
+            ],
+            "es_hoja": true,
+            "hoja_original": true,
+            "variable": null,
+            "umbral": null,
+            "ganancia": 0.0
+        }
+    ]
+]

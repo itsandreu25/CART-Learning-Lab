@@ -1,0 +1,75 @@
+[
+    {
+        "ruta": "RI",
+        "condiciones": [
+            "X3 <= 2.45"
+        ],
+        "clase": 0,
+        "probabilidades": [
+            1.0,
+            0.0,
+            0.0
+        ],
+        "n_muestras": 40
+    },
+    {
+        "ruta": "RDII",
+        "condiciones": [
+            "X3 > 2.45",
+            "X4 <= 1.65",
+            "X3 <= 4.95"
+        ],
+        "clase": 1,
+        "probabilidades": [
+            0.0,
+            1.0,
+            0.0
+        ],
+        "n_muestras": 38
+    },
+    {
+        "ruta": "RDID",
+        "condiciones": [
+            "X3 > 2.45",
+            "X4 <= 1.65",
+            "X3 > 4.95"
+        ],
+        "clase": 2,
+        "probabilidades": [
+            0.0,
+            0.25,
+            0.75
+        ],
+        "n_muestras": 4
+    },
+    {
+        "ruta": "RDDI",
+        "condiciones": [
+            "X3 > 2.45",
+            "X4 > 1.65",
+            "X3 <= 4.85"
+        ],
+        "clase": 2,
+        "probabilidades": [
+            0.0,
+            0.3333333333333333,
+            0.6666666666666666
+        ],
+        "n_muestras": 3
+    },
+    {
+        "ruta": "RDDD",
+        "condiciones": [
+            "X3 > 2.45",
+            "X4 > 1.65",
+            "X3 > 4.85"
+        ],
+        "clase": 2,
+        "probabilidades": [
+            0.0,
+            0.0,
+            1.0
+        ],
+        "n_muestras": 35
+    }
+]
