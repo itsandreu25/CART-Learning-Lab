@@ -28,3 +28,6 @@ htmlcov/
 # Archivos temporales del sistema
 .DS_Store
 Thumbs.db
+
+# Paquetes generados para compartir
+resultados/entrega/*.zip
