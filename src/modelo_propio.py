@@ -660,7 +660,10 @@ class ArbolDecisionPropio:
             profundidad=0
         )
 
-        # Permite utilizar la interfaz estándar fit().
+        # Calcular las estadísticas y el historial
+        # por niveles del árbol entrenado.
+        self._actualizar_estadisticas()
+
         return self
 
     # ======================================================
@@ -709,58 +712,67 @@ class ArbolDecisionPropio:
 
         return X
 
-
     # ======================================================
-    # 16. RECORRIDO DEL ÁRBOL
+    # 16. RECORRIDO DEL ÁRBOL Y REGISTRO DE LA RUTA
     # ======================================================
 
-    def _traverse_tree(self, x):
+    def _ruta_nodos(self, x, nivel=None):
         """
-        Recorre el árbol para una sola observación.
+        Recorre los nodos visitados por una observación.
 
-        Comienza en la raíz y aplica las condiciones
-        aprendidas hasta alcanzar un nodo terminal.
-
-        Retorna:
-            El nodo hoja alcanzado.
+        Permite detener el recorrido en un nivel
+        determinado para visualizar árboles parciales.
         """
 
-        # Iniciar el recorrido en la raíz.
         nodo = self.tree_
+        ruta = "R"
 
-        # Continuar mientras el nodo no sea una hoja.
-        while not nodo.es_hoja:
+        while True:
 
-            variable = nodo.variable
-            umbral = nodo.umbral
+            # Entregar el nodo y su identificador.
+            yield ruta, nodo
 
-            # Comprobar la consistencia del nodo.
-            if variable is None or umbral is None:
+            # Detenerse en una hoja o en el nivel indicado.
+            if nodo.es_hoja or (
+                nivel is not None
+                and nodo.profundidad >= nivel
+            ):
+                return
+
+            if nodo.variable is None or nodo.umbral is None:
                 raise RuntimeError(
-                    "Se encontro un nodo interno invalido."
+                    "Nodo interno invalido."
                 )
 
-            # Evaluar la regla aprendida.
-            if x[variable] <= umbral:
+            # Evaluar la condición aprendida.
+            if x[nodo.variable] <= nodo.umbral:
 
                 siguiente = nodo.izquierdo
+                ruta += "I"
 
             else:
 
                 siguiente = nodo.derecho
+                ruta += "D"
 
-            # Verificar que exista el nodo hijo.
             if siguiente is None:
                 raise RuntimeError(
-                    "La estructura del arbol es invalida."
+                    "Estructura del arbol invalida."
                 )
 
-            # Continuar desde el nodo seleccionado.
             nodo = siguiente
 
-        # Devolver la hoja alcanzada.
-        return nodo
 
+    def _traverse_tree(self, x, nivel=None):
+        """
+        Devuelve el último nodo alcanzado durante
+        el recorrido de una observación.
+        """
+
+        for _, nodo in self._ruta_nodos(x, nivel):
+            pass
+
+        return nodo
 
     # ======================================================
     # 17. PREDICCIÓN DE CLASES
@@ -821,3 +833,444 @@ class ArbolDecisionPropio:
 
         # Construir la matriz de probabilidades.
         return np.vstack(probabilidades)
+
+    # ======================================================
+    # 19. RECORRIDO DE TODOS LOS NODOS
+    # ======================================================
+
+    def _recorrer_nodos(self):
+        """
+        Recorre todos los nodos del árbol utilizando
+        una pila y entrega la ruta de cada nodo.
+        """
+
+        pila = [("R", self.tree_)]
+
+        while pila:
+
+            ruta, nodo = pila.pop()
+
+            yield ruta, nodo
+
+            if not nodo.es_hoja:
+
+                # Incorporar primero el hijo derecho
+                # para visitar antes el izquierdo.
+                pila.append((
+                    ruta + "D",
+                    nodo.derecho
+                ))
+
+                pila.append((
+                    ruta + "I",
+                    nodo.izquierdo
+                ))
+
+
+    # ======================================================
+    # 20. ESTADÍSTICAS DEL ÁRBOL
+    # ======================================================
+
+    def _actualizar_estadisticas(self):
+        """
+        Calcula los atributos estructurales,
+        la importancia de características y el
+        historial del árbol por niveles.
+        """
+
+        nodos = list(self._recorrer_nodos())
+
+        # Número total de nodos.
+        self.n_nodes_ = len(nodos)
+
+        # Número de hojas.
+        self.n_leaves_ = sum(
+            nodo.es_hoja
+            for _, nodo in nodos
+        )
+
+        # Profundidad real alcanzada.
+        self.depth_ = max(
+            nodo.profundidad
+            for _, nodo in nodos
+        )
+
+        # Número de nodos internos.
+        self.n_internal_nodes_ = (
+            self.n_nodes_ - self.n_leaves_
+        )
+
+        # --------------------------------------------------
+        # IMPORTANCIA DE CARACTERÍSTICAS
+        # --------------------------------------------------
+
+        importancia = np.zeros(
+            self.n_features_in_
+        )
+
+        total_muestras = self.tree_.n_muestras
+
+        for _, nodo in nodos:
+
+            if not nodo.es_hoja:
+
+                contribucion = (
+                    nodo.n_muestras / total_muestras
+                ) * nodo.ganancia
+
+                importancia[nodo.variable] += (
+                    contribucion
+                )
+
+        # Normalizar las importancias.
+        total = importancia.sum()
+
+        if total > 0:
+
+            importancia = importancia / total
+
+        self.feature_importances_ = importancia
+
+        # --------------------------------------------------
+        # HISTORIAL DEL CRECIMIENTO POR NIVELES
+        # --------------------------------------------------
+
+        self.historial_niveles_ = [
+            self.nodos_por_nivel(nivel)
+            for nivel in range(self.depth_ + 1)
+        ]
+
+
+    # ======================================================
+    # 21. VALIDACIÓN DEL NIVEL DEL ÁRBOL
+    # ======================================================
+
+    def _validar_nivel(self, nivel):
+        """
+        Comprueba que el nivel solicitado exista
+        dentro del árbol entrenado.
+        """
+
+        if not hasattr(self, "tree_"):
+
+            raise RuntimeError(
+                "Entrenar el modelo primero."
+            )
+
+        if (
+            isinstance(nivel, (bool, np.bool_))
+            or not isinstance(nivel, (int, np.integer))
+            or not 0 <= nivel <= self.depth_
+        ):
+
+            raise ValueError(
+                "Nivel fuera del rango del arbol."
+            )
+
+
+    # ======================================================
+    # 22. REPRESENTACIÓN DEL ÁRBOL POR NIVELES
+    # ======================================================
+
+    def nodos_por_nivel(self, nivel):
+        """
+        Devuelve la estructura del árbol visible
+        hasta una profundidad determinada.
+
+        Los nodos que alcanzan el nivel indicado
+        se representan como hojas temporales.
+        """
+
+        self._validar_nivel(nivel)
+
+        registros = []
+
+        for ruta, nodo in self._recorrer_nodos():
+
+            # No incluir nodos de niveles posteriores.
+            if nodo.profundidad > nivel:
+                continue
+
+            # Determinar si el nodo es terminal
+            # en la representación seleccionada.
+            terminal = (
+                nodo.es_hoja
+                or nodo.profundidad == nivel
+            )
+
+            registros.append({
+
+                "ruta": ruta,
+
+                "profundidad": nodo.profundidad,
+
+                "n_muestras": nodo.n_muestras,
+
+                "impureza": nodo.impureza,
+
+                "prediccion": self.classes_[
+                    nodo.prediccion
+                ].item(),
+
+                "probabilidades": (
+                    nodo.probabilidades.tolist()
+                ),
+
+                "es_hoja": terminal,
+
+                "hoja_original": nodo.es_hoja,
+
+                "variable": (
+                    None
+                    if terminal
+                    else nodo.variable
+                ),
+
+                "umbral": (
+                    None
+                    if terminal
+                    else nodo.umbral
+                ),
+
+                "ganancia": (
+                    0.0
+                    if terminal
+                    else nodo.ganancia
+                )
+
+            })
+
+        return registros
+
+
+    # ======================================================
+    # 23. PROBABILIDADES EN UN NIVEL INTERMEDIO
+    # ======================================================
+
+    def predict_proba_nivel(self, X, nivel):
+        """
+        Calcula las probabilidades considerando
+        únicamente los niveles seleccionados.
+        """
+
+        X = self._validate_X_predict(X)
+
+        self._validar_nivel(nivel)
+
+        return np.vstack([
+
+            self._traverse_tree(
+                x, nivel
+            ).probabilidades
+
+            for x in X
+
+        ])
+
+
+    # ======================================================
+    # 24. PREDICCIONES EN UN NIVEL INTERMEDIO
+    # ======================================================
+
+    def predict_nivel(self, X, nivel):
+        """
+        Clasifica observaciones utilizando una
+        representación parcial del árbol.
+        """
+
+        probabilidades = self.predict_proba_nivel(
+            X,
+            nivel
+        )
+
+        indices = np.argmax(
+            probabilidades,
+            axis=1
+        )
+
+        return self.classes_[indices]
+
+
+    # ======================================================
+    # 25. CONTEO DE PARÁMETROS APRENDIDOS
+    # ======================================================
+
+    def contar_parametros(self):
+        """
+        Contabiliza los elementos de decisión
+        y grados de libertad de las probabilidades.
+
+        Convención:
+            P = 2I + L(K - 1)
+        """
+
+        if not hasattr(self, "tree_"):
+
+            raise RuntimeError(
+                "Entrenar el modelo primero."
+            )
+
+        I = self.n_internal_nodes_
+        L = self.n_leaves_
+        K = len(self.classes_)
+
+        variables_y_umbrales = 2 * I
+
+        grados_probabilidades = L * (K - 1)
+
+        return {
+
+            "nodos_internos": I,
+
+            "hojas": L,
+
+            "clases": K,
+
+            "variables_y_umbrales": (
+                variables_y_umbrales
+            ),
+
+            "grados_libertad_probabilidades": (
+                grados_probabilidades
+            ),
+
+            "total": (
+                variables_y_umbrales
+                + grados_probabilidades
+            )
+
+        }
+
+
+    # ======================================================
+    # 26. EXPLICACIÓN DE UNA PREDICCIÓN
+    # ======================================================
+
+    def explicar_prediccion(self, x):
+        """
+        Explica el recorrido de una observación
+        desde la raíz hasta la hoja alcanzada.
+
+        Recibe una sola observación.
+        """
+
+        x = self._validate_X_predict([x])[0]
+
+        pasos = []
+
+        for ruta, nodo in self._ruta_nodos(x):
+
+            # Cuando se alcanza una hoja,
+            # devolver la explicación completa.
+            if nodo.es_hoja:
+
+                return {
+
+                    "pasos": pasos,
+
+                    "hoja": ruta,
+
+                    "clase": self.classes_[
+                        nodo.prediccion
+                    ].item(),
+
+                    "probabilidades": (
+                        nodo.probabilidades.tolist()
+                    )
+
+                }
+
+            valor = float(x[nodo.variable])
+
+            rama = (
+
+                "izquierda"
+
+                if valor <= nodo.umbral
+
+                else "derecha"
+
+            )
+
+            pasos.append({
+
+                "ruta": ruta,
+
+                "variable": nodo.variable,
+
+                "valor": valor,
+
+                "umbral": nodo.umbral,
+
+                "rama": rama
+
+            })
+
+
+    # ======================================================
+    # 27. EXPORTACIÓN DE REGLAS DE DECISIÓN
+    # ======================================================
+
+    def exportar_reglas(self):
+        """
+        Construye una regla de decisión para
+        cada hoja del árbol entrenado.
+        """
+
+        if not hasattr(self, "tree_"):
+
+            raise RuntimeError(
+                "Entrenar el modelo primero."
+            )
+
+        condiciones = {"R": []}
+
+        reglas = []
+
+        for ruta, nodo in self._recorrer_nodos():
+
+            if nodo.es_hoja:
+
+                reglas.append({
+
+                    "ruta": ruta,
+
+                    "condiciones": condiciones[ruta],
+
+                    "clase": self.classes_[
+                        nodo.prediccion
+                    ].item(),
+
+                    "probabilidades": (
+                        nodo.probabilidades.tolist()
+                    ),
+
+                    "n_muestras": nodo.n_muestras
+
+                })
+
+            else:
+
+                variable = f"X{nodo.variable + 1}"
+
+                umbral = repr(float(nodo.umbral))
+
+                # Condición para la rama izquierda.
+                condiciones[ruta + "I"] = (
+
+                    condiciones[ruta]
+
+                    + [f"{variable} <= {umbral}"]
+
+                )
+
+                # Condición para la rama derecha.
+                condiciones[ruta + "D"] = (
+
+                    condiciones[ruta]
+
+                    + [f"{variable} > {umbral}"]
+
+                )
+
+        return reglas
