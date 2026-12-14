@@ -241,3 +241,139 @@ class ArbolDecisionPropio:
 
         # Reducción de impureza.
         return impureza_padre - impureza_hijos
+
+    # ======================================================
+    # 9. GENERACIÓN DE DIVISIONES CANDIDATAS
+    # ======================================================
+
+    def _candidate_splits(self, X, y):
+        """
+        Evalúa las divisiones binarias posibles para
+        cada característica del conjunto de datos.
+
+        Retorna una lista de diccionarios con información
+        sobre cada división válida.
+        """
+
+        # Convertir los datos a arreglos de NumPy.
+        X = np.asarray(X, dtype=float)
+        y = np.asarray(y)
+
+        # Validar las dimensiones de entrada.
+        if (
+            X.ndim != 2
+            or y.ndim != 1
+            or len(y) == 0
+            or X.shape[0] != len(y)
+            or X.shape[1] == 0
+        ):
+            raise ValueError(
+                "Las dimensiones de X e y no son validas."
+            )
+
+        # Evitar características con valores NaN o infinitos.
+        if not np.isfinite(X).all():
+            raise ValueError(
+                "Las caracteristicas deben contener "
+                "valores numericos finitos."
+            )
+
+        candidatos = []
+
+        # Recorrer todas las características.
+        for variable in range(X.shape[1]):
+
+            # Obtener los valores únicos y ordenados.
+            valores = np.unique(X[:, variable])
+
+            # Recorrer pares de valores consecutivos.
+            for a, b in zip(valores[:-1], valores[1:]):
+
+                # Calcular el punto medio.
+                # Esta expresión evita desbordamientos
+                # al sumar números muy grandes.
+                umbral = float(a / 2.0 + b / 2.0)
+
+                # Corrección ante casos extremos de
+                # precisión de punto flotante.
+                if not a <= umbral < b:
+                    umbral = float(a)
+
+                # Identificar las muestras del nodo izquierdo.
+                mascara = X[:, variable] <= umbral
+
+                # Separar las etiquetas de los nodos hijos.
+                y_left = y[mascara]
+                y_right = y[~mascara]
+
+                # Verificar el mínimo de muestras por hoja.
+                if (
+                    len(y_left) < self.min_samples_leaf
+                    or len(y_right) < self.min_samples_leaf
+                ):
+                    continue
+
+                # Calcular la reducción de impureza.
+                ganancia = self._information_gain(
+                    y,
+                    y_left,
+                    y_right
+                )
+
+                # Registrar la información de la división.
+                candidatos.append({
+                    "variable": variable,
+                    "umbral": umbral,
+                    "n_izquierdo": len(y_left),
+                    "n_derecho": len(y_right),
+                    "impureza_izquierda": self._impurity(
+                        y_left
+                    ),
+                    "impureza_derecha": self._impurity(
+                        y_right
+                    ),
+                    "ganancia": ganancia
+                })
+
+        return candidatos
+
+
+    # ======================================================
+    # 10. BÚSQUEDA DE LA MEJOR DIVISIÓN
+    # ======================================================
+
+    def _best_split(self, X, y):
+        """
+        Selecciona la división válida que produce
+        la mayor reducción de impureza.
+
+        Si ninguna división mejora la impureza,
+        retorna None.
+        """
+
+        # Obtener todas las divisiones válidas.
+        candidatos = self._candidate_splits(X, y)
+
+        mejor = None
+
+        # Tolerancia para evitar problemas causados
+        # por la precisión de punto flotante.
+        tolerancia = 1e-12
+
+        # Evaluar cada división candidata.
+        for candidato in candidatos:
+
+            # Descartar divisiones sin mejora positiva.
+            if candidato["ganancia"] <= tolerancia:
+                continue
+
+            # Registrar el primer candidato válido
+            # o reemplazarlo si encontramos uno mejor.
+            if (
+                mejor is None
+                or candidato["ganancia"]
+                > mejor["ganancia"] + tolerancia
+            ):
+                mejor = candidato
+
+        return mejor
