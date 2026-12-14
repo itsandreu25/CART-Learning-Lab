@@ -1,0 +1,23 @@
+{
+  "semillas": [
+    42,
+    123,
+    202,
+    340,
+    999
+  ],
+  "semilla_datos": 42,
+  "n_lunas": 300,
+  "ruido_caracteristicas": 0.2,
+  "test_size": 0.2,
+  "desviacion_estandar": "muestral, ddof=1",
+  "python": "3.11.0",
+  "plataforma": "Windows-10-10.0.26100-SP0",
+  "versiones": {
+    "numpy": "2.4.6",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2",
+    "scikit-learn": "1.9.1"
+  },
+  "total_ejecuciones": 130
+}
