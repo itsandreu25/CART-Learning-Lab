@@ -662,3 +662,162 @@ class ArbolDecisionPropio:
 
         # Permite utilizar la interfaz estándar fit().
         return self
+
+    # ======================================================
+    # 15. VALIDACIÓN DE LOS DATOS DE PREDICCIÓN
+    # ======================================================
+
+    def _validate_X_predict(self, X):
+        """
+        Valida las observaciones que se desean clasificar.
+
+        Comprueba que el modelo esté entrenado y que
+        las características sean compatibles con las
+        utilizadas durante el entrenamiento.
+        """
+
+        # Verificar que exista un árbol entrenado.
+        if not hasattr(self, "tree_"):
+            raise RuntimeError(
+                "El modelo debe entrenarse mediante fit() "
+                "antes de realizar predicciones."
+            )
+
+        # Convertir los datos en una matriz numérica.
+        X = np.asarray(X, dtype=float)
+
+        # Comprobar las dimensiones de entrada.
+        if X.ndim != 2 or X.shape[0] == 0:
+            raise ValueError(
+                "X debe ser una matriz bidimensional "
+                "con al menos una observacion."
+            )
+
+        # Verificar el número de características.
+        if X.shape[1] != self.n_features_in_:
+            raise ValueError(
+                f"Se esperaban {self.n_features_in_} "
+                f"caracteristicas, pero se recibieron "
+                f"{X.shape[1]}."
+            )
+
+        # Rechazar valores faltantes o infinitos.
+        if not np.isfinite(X).all():
+            raise ValueError(
+                "X debe contener valores numericos finitos."
+            )
+
+        return X
+
+
+    # ======================================================
+    # 16. RECORRIDO DEL ÁRBOL
+    # ======================================================
+
+    def _traverse_tree(self, x):
+        """
+        Recorre el árbol para una sola observación.
+
+        Comienza en la raíz y aplica las condiciones
+        aprendidas hasta alcanzar un nodo terminal.
+
+        Retorna:
+            El nodo hoja alcanzado.
+        """
+
+        # Iniciar el recorrido en la raíz.
+        nodo = self.tree_
+
+        # Continuar mientras el nodo no sea una hoja.
+        while not nodo.es_hoja:
+
+            variable = nodo.variable
+            umbral = nodo.umbral
+
+            # Comprobar la consistencia del nodo.
+            if variable is None or umbral is None:
+                raise RuntimeError(
+                    "Se encontro un nodo interno invalido."
+                )
+
+            # Evaluar la regla aprendida.
+            if x[variable] <= umbral:
+
+                siguiente = nodo.izquierdo
+
+            else:
+
+                siguiente = nodo.derecho
+
+            # Verificar que exista el nodo hijo.
+            if siguiente is None:
+                raise RuntimeError(
+                    "La estructura del arbol es invalida."
+                )
+
+            # Continuar desde el nodo seleccionado.
+            nodo = siguiente
+
+        # Devolver la hoja alcanzada.
+        return nodo
+
+
+    # ======================================================
+    # 17. PREDICCIÓN DE CLASES
+    # ======================================================
+
+    def predict(self, X):
+        """
+        Predice la clase de cada observación.
+
+        Parámetros:
+            X: matriz de características.
+
+        Retorna:
+            Vector con las etiquetas originales
+            de las clases predichas.
+        """
+
+        # Validar los datos.
+        X = self._validate_X_predict(X)
+
+        # Obtener el índice de la clase mayoritaria
+        # en la hoja alcanzada por cada observación.
+        indices = np.array([
+            self._traverse_tree(x).prediccion
+            for x in X
+        ], dtype=int)
+
+        # Recuperar las etiquetas originales.
+        return self.classes_[indices]
+
+
+    # ======================================================
+    # 18. PREDICCIÓN DE PROBABILIDADES
+    # ======================================================
+
+    def predict_proba(self, X):
+        """
+        Calcula las probabilidades de pertenencia
+        a cada clase para cada observación.
+
+        Retorna:
+            Matriz de dimensiones:
+
+            número de observaciones x número de clases.
+
+        Las columnas respetan el orden de self.classes_.
+        """
+
+        # Validar los datos.
+        X = self._validate_X_predict(X)
+
+        # Recuperar las probabilidades almacenadas
+        # en las hojas alcanzadas.
+        probabilidades = [
+            self._traverse_tree(x).probabilidades
+            for x in X
+        ]
+
+        # Construir la matriz de probabilidades.
+        return np.vstack(probabilidades)
