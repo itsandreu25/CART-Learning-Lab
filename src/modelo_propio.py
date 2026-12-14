@@ -377,3 +377,288 @@ class ArbolDecisionPropio:
                 mejor = candidato
 
         return mejor
+
+    # ======================================================
+    # 11. VALIDACIÓN DE HIPERPARÁMETROS
+    # ======================================================
+
+    def _validate_hyperparameters(self):
+        """
+        Comprueba que los hiperparámetros tengan
+        valores válidos antes de entrenar el modelo.
+        """
+
+        if self.criterion not in ("gini", "entropy"):
+            raise ValueError(
+                "El criterio debe ser gini o entropy."
+            )
+
+        parametros = [
+            ("max_depth", self.max_depth, 0),
+            ("min_samples_split", self.min_samples_split, 2),
+            ("min_samples_leaf", self.min_samples_leaf, 1)
+        ]
+
+        for nombre, valor, minimo in parametros:
+
+            # None significa profundidad sin límite.
+            if nombre == "max_depth" and valor is None:
+                continue
+
+            if (
+                isinstance(valor, (bool, np.bool_))
+                or not isinstance(valor, (int, np.integer))
+                or valor < minimo
+            ):
+                raise ValueError(
+                    f"{nombre} debe ser un entero "
+                    f"mayor o igual que {minimo}."
+                )
+
+        # Validar la semilla aleatoria.
+        if self.random_state is not None:
+
+            if (
+                isinstance(
+                    self.random_state, (bool, np.bool_)
+                )
+                or not isinstance(
+                    self.random_state, (int, np.integer)
+                )
+                or self.random_state < 0
+            ):
+                raise ValueError(
+                    "random_state debe ser un entero "
+                    "no negativo o None."
+                )
+
+
+    # ======================================================
+    # 12. CREACIÓN DE UN NODO
+    # ======================================================
+
+    def _create_leaf(self, y, profundidad):
+        """
+        Crea un nodo inicialmente terminal.
+
+        Calcula la clase mayoritaria, las probabilidades,
+        la impureza y el número de muestras.
+
+        Posteriormente, este nodo puede convertirse
+        en un nodo interno si existe una división válida.
+        """
+
+        # Contar las muestras de cada clase.
+        frecuencias = np.bincount(
+            y,
+            minlength=len(self.classes_)
+        )
+
+        # Calcular las probabilidades de cada clase.
+        probabilidades = frecuencias / len(y)
+
+        # Identificar el índice de la clase mayoritaria.
+        prediccion = int(np.argmax(frecuencias))
+
+        # Crear y devolver el nodo.
+        return Nodo(
+            prediccion=prediccion,
+            probabilidades=probabilidades,
+            impureza=self._impurity(y),
+            n_muestras=len(y),
+            profundidad=profundidad
+        )
+
+
+    # ======================================================
+    # 13. CONSTRUCCIÓN RECURSIVA DEL ÁRBOL
+    # ======================================================
+
+    def _grow_tree(
+        self,
+        X,
+        y,
+        profundidad=0,
+        ruta="R"
+    ):
+        """
+        Construye recursivamente el árbol de decisión.
+
+        Cada llamada trabaja con un subconjunto de datos
+        y decide si debe crear una hoja o dividir el nodo.
+
+        R: raíz.
+        I: rama izquierda.
+        D: rama derecha.
+        """
+
+        # Crear el nodo con la información disponible.
+        nodo = self._create_leaf(y, profundidad)
+
+        # --------------------------------------------------
+        # CRITERIO 1: NODO PURO
+        # --------------------------------------------------
+
+        if np.count_nonzero(nodo.probabilidades) == 1:
+            return nodo
+
+        # --------------------------------------------------
+        # CRITERIO 2: PROFUNDIDAD MÁXIMA
+        # --------------------------------------------------
+
+        if (
+            self.max_depth is not None
+            and profundidad >= self.max_depth
+        ):
+            return nodo
+
+        # --------------------------------------------------
+        # CRITERIO 3: MÍNIMO DE MUESTRAS PARA DIVIDIR
+        # --------------------------------------------------
+
+        if len(y) < self.min_samples_split:
+            return nodo
+
+        # --------------------------------------------------
+        # CRITERIO 4: MÍNIMO DE MUESTRAS POR HOJA
+        # --------------------------------------------------
+
+        if len(y) < 2 * self.min_samples_leaf:
+            return nodo
+
+        # --------------------------------------------------
+        # BÚSQUEDA DE LA MEJOR DIVISIÓN
+        # --------------------------------------------------
+
+        mejor = self._best_split(X, y)
+
+        # CRITERIO 5: NO EXISTE UNA DIVISIÓN VÁLIDA.
+        if mejor is None:
+            return nodo
+
+        # --------------------------------------------------
+        # CONVERTIR EL NODO EN UN NODO INTERNO
+        # --------------------------------------------------
+
+        nodo.variable = mejor["variable"]
+        nodo.umbral = mejor["umbral"]
+        nodo.ganancia = mejor["ganancia"]
+
+        # Separar las observaciones.
+        mascara = X[:, nodo.variable] <= nodo.umbral
+
+        # --------------------------------------------------
+        # REGISTRO INICIAL DEL ENTRENAMIENTO
+        # --------------------------------------------------
+
+        self.historial_.append({
+            "ruta": ruta,
+            "profundidad": profundidad,
+            "n_muestras": len(y),
+            **mejor
+        })
+
+        # --------------------------------------------------
+        # CONSTRUCCIÓN DEL SUBÁRBOL IZQUIERDO
+        # --------------------------------------------------
+
+        nodo.izquierdo = self._grow_tree(
+            X[mascara],
+            y[mascara],
+            profundidad + 1,
+            ruta + "I"
+        )
+
+        # --------------------------------------------------
+        # CONSTRUCCIÓN DEL SUBÁRBOL DERECHO
+        # --------------------------------------------------
+
+        nodo.derecho = self._grow_tree(
+            X[~mascara],
+            y[~mascara],
+            profundidad + 1,
+            ruta + "D"
+        )
+
+        # Devolver el nodo con sus respectivos hijos.
+        return nodo
+
+
+    # ======================================================
+    # 14. ENTRENAMIENTO DEL MODELO
+    # ======================================================
+
+    def fit(self, X, y):
+        """
+        Entrena el árbol de decisión.
+
+        Parámetros:
+            X: matriz de características.
+            y: vector de etiquetas.
+
+        Retorna:
+            La instancia del modelo entrenado.
+        """
+
+        # Validar los hiperparámetros.
+        self._validate_hyperparameters()
+
+        # Convertir los datos a arreglos de NumPy.
+        X = np.asarray(X, dtype=float)
+        y = np.asarray(y)
+
+        # Validar las dimensiones de entrada.
+        if (
+            X.ndim != 2
+            or y.ndim != 1
+            or len(y) == 0
+            or X.shape[0] != len(y)
+            or X.shape[1] == 0
+        ):
+            raise ValueError(
+                "Las dimensiones de X e y no son validas."
+            )
+
+        # Verificar que no existan NaN o infinitos.
+        if not np.isfinite(X).all():
+            raise ValueError(
+                "X debe contener valores numericos finitos."
+            )
+
+        # Validar las etiquetas numéricas.
+        if (
+            y.dtype.kind in "biuf"
+            and not np.isfinite(y).all()
+        ):
+            raise ValueError(
+                "Las etiquetas deben ser finitas."
+            )
+
+        # Admitir etiquetas numéricas o textuales.
+        if y.dtype.kind not in "biufUS":
+            raise ValueError(
+                "Las etiquetas deben ser numericas "
+                "o cadenas de texto."
+            )
+
+        # Identificar las clases y codificar las etiquetas.
+        self.classes_, y_codificado = np.unique(
+            y,
+            return_inverse=True
+        )
+
+        # Registrar el número de características.
+        self.n_features_in_ = X.shape[1]
+
+        # Reiniciar el historial en cada entrenamiento.
+        self.historial_ = []
+
+        # Construir el árbol comenzando por la raíz.
+        self.tree_ = self._grow_tree(
+            X,
+            y_codificado,
+            profundidad=0
+        )
+
+        # Permite utilizar la interfaz estándar fit().
+        return self
