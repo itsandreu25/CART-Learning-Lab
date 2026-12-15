@@ -1,0 +1,17 @@
+test_candidatos_raiz (test_ejemplo_definitivo.TestEjemploDefinitivo.test_candidatos_raiz) ... ok
+test_divisiones_y_ganancias (test_ejemplo_definitivo.TestEjemploDefinitivo.test_divisiones_y_ganancias) ... ok
+test_estructura_y_parametros (test_ejemplo_definitivo.TestEjemploDefinitivo.test_estructura_y_parametros) ... ok
+test_frontera_umbral_raiz (test_ejemplo_definitivo.TestEjemploDefinitivo.test_frontera_umbral_raiz)
+Comprueba que un punto en el umbral exacto x0 = 3.5 va a la izquierda (x0 <= 3.5). ... ok
+test_predicciones_y_punto_nuevo (test_ejemplo_definitivo.TestEjemploDefinitivo.test_predicciones_y_punto_nuevo) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.302s
+
+OK
+gini [('R', 3.5, 0.2222222222222222), ('RD', 4.5, 0.1111111111111111), ('RDD', 5.5, 0.5)]
+entropy [('R', 3.5, 0.4591479170272448), ('RD', 4.5, 0.2516291673878229), ('RDD', 5.5, 1.0)]
+gini frontera x0=3.5: {'pasos': [{'ruta': 'R', 'variable': 0, 'valor': 3.5, 'umbral': 3.5, 'rama': 'izquierda'}], 'hoja': 'RI', 'clase': 0, 'probabilidades': [1.0, 0.0]}
+entropy frontera x0=3.5: {'pasos': [{'ruta': 'R', 'variable': 0, 'valor': 3.5, 'umbral': 3.5, 'rama': 'izquierda'}], 'hoja': 'RI', 'clase': 0, 'probabilidades': [1.0, 0.0]}
+gini punto nuevo: {'pasos': [{'ruta': 'R', 'variable': 0, 'valor': 4.8, 'umbral': 3.5, 'rama': 'derecha'}, {'ruta': 'RD', 'variable': 0, 'valor': 4.8, 'umbral': 4.5, 'rama': 'derecha'}, {'ruta': 'RDD', 'variable': 0, 'valor': 4.8, 'umbral': 5.5, 'rama': 'izquierda'}], 'hoja': 'RDDI', 'clase': 0, 'probabilidades': [1.0, 0.0]}
+entropy punto nuevo: {'pasos': [{'ruta': 'R', 'variable': 0, 'valor': 4.8, 'umbral': 3.5, 'rama': 'derecha'}, {'ruta': 'RD', 'variable': 0, 'valor': 4.8, 'umbral': 4.5, 'rama': 'derecha'}, {'ruta': 'RDD', 'variable': 0, 'valor': 4.8, 'umbral': 5.5, 'rama': 'izquierda'}], 'hoja': 'RDDI', 'clase': 0, 'probabilidades': [1.0, 0.0]}

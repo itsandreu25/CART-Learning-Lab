@@ -1,0 +1,144 @@
+% ==========================================================
+% INSTRUCCIONES PARA EL RESPONSABLE DE ESTA SECCIÓN
+% ==========================================================
+% - Redactar en español académico (excepto el abstract en inglés).
+% - Usar \subsubsection{} dentro de una subsección; si el archivo
+%   corresponde a una sección, se permite \subsection{} cuando proceda.
+% - Citar fuentes mediante \cite{clave}; guardar referencias reales
+%   en bibliografia/integranteX.bib. Evitar claves duplicadas.
+% - Se permiten ecuaciones, tablas, figuras, listas, \label{} y \ref{}.
+% - Consultar FORMATOS_COMUNES_LATEX.tex para ejemplos de formato.
+% - No repetir el encabezado definido en sigconf.tex.
+% - No agregar \documentclass, \usepackage, \begin{document},
+%   \end{document}, \bibliography ni \bibliographystyle.
+% - No modificar márgenes, fuentes, espaciados ni sigconf.tex.
+% - No inventar resultados ni referencias. Explicar y justificar.
+% - Las instrucciones son comentarios; no aparecen en el PDF.
+% ==========================================================
+% RESPONSABLE: INTEGRANTE 3
+% ARCHIVO: 03_03_ejemplo_manual.tex
+% TEMA: Ejemplo matemático resuelto a mano
+% ==========================================================
+% DESARROLLAR:
+% - Definir conjunto pequeño de datos etiquetados, configuración y criterio de desempate
+%   acordado con integrante 6.
+% - Calcular impureza inicial, umbrales candidatos, impurezas de los hijos y ganancia;
+%   elegir mejor división.
+% - Mostrar al menos una iteración completa, árbol resultante y predicciones; trabajar
+%   ambos criterios cuando corresponda.
+% - Conservar valores esperados para la reproducción exacta del ejemplo mediante el
+%   código.
+% ==========================================================
+
+\subsubsection{Conjunto de datos, configuración y criterio de desempate}
+\label{subsubsec:ejemplo_datos}
+
+Con el propósito de ilustrar manualmente cada etapa del algoritmo CART y contrastar sus valores exactos con la implementación propia, se define un conjunto pequeño de $N = 6$ instancias etiquetadas con $d = 2$ características numéricas $(x_0, x_1)$ y $K = 2$ clases binarias $y \in \{0, 1\}$, detallado en la Tabla~\ref{tab:ejemplo_datos}.
+
+\begin{table}
+    \caption{Conjunto de entrenamiento de seis puntos para el ejemplo manual.}
+    \label{tab:ejemplo_datos}
+    \centering
+    \begin{tabular}{cccc}
+        \toprule
+        Muestra & $x_0$ & $x_1$ & Clase ($y$) \\
+        \midrule
+        $P_1$ & 1 & 1 & 0 \\
+        $P_2$ & 2 & 2 & 0 \\
+        $P_3$ & 3 & 3 & 0 \\
+        $P_4$ & 4 & 2 & 1 \\
+        $P_5$ & 5 & 2 & 0 \\
+        $P_6$ & 6 & 2 & 1 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+La configuración de hiperparámetros fija crecimiento sin cota de profundidad (\texttt{max\_depth = None}), \texttt{min\_samples\_split = 2} y \texttt{min\_samples\_leaf = 1}. Se resuelve el árbol completo bajo ambos criterios de impureza (Gini y entropía), aplicando desempate determinista por menor índice de característica $j$ y menor umbral $\theta$.
+
+\subsubsection{Iteración en el nodo raíz}
+\label{subsubsec:ejemplo_raiz}
+
+En el nodo raíz $R$ se encuentran las $6$ muestras con conteo de clases $(n_0, n_1) = (4, 2)$, es decir, proporciones $p_0 = 4/6 = 2/3$ y $p_1 = 2/6 = 1/3$. Las impurezas iniciales de $R$ son:
+\begin{equation}
+G(R) = 1 - \left(\frac{2}{3}\right)^2 - \left(\frac{1}{3}\right)^2 = \frac{4}{9} \approx 0.444444,
+\label{eq:ejemplo_gini_raiz}
+\end{equation}
+\begin{equation}
+H(R) = -\frac{2}{3}\log_2\left(\frac{2}{3}\right) - \frac{1}{3}\log_2\left(\frac{1}{3}\right) \approx 0.918296.
+\label{eq:ejemplo_ent_raiz}
+\end{equation}
+
+Al ordenar los valores únicos de $x_0$ ($1, 2, 3, 4, 5, 6$) y de $x_1$ ($1, 2, 3$), la Ecuación~\eqref{eq:cart_puntos_medios} produce cinco umbrales candidatos para $x_0$ ($1.5$, $2.5$, $3.5$, $4.5$ y $5.5$) y dos para $x_1$ ($1.5$ y $2.5$). La Tabla~\ref{tab:ejemplo_candidatos_raiz} resume la evaluación completa de estos siete candidatos en ambos criterios.
+
+\begin{table*}
+    \caption{Evaluación de todas las divisiones candidatas en el nodo raíz $R$ ($G(R)=0.444444$, $H(R)=0.918296$).}
+    \label{tab:ejemplo_candidatos_raiz}
+    \centering
+    \begin{tabular}{ccccccc}
+        \toprule
+        Regla candidata & Conteo $S_L$ & Conteo $S_R$ & $G_{\text{pond}}$ & $\Delta G$ & $H_{\text{pond}}$ & $\Delta H$ \\
+        \midrule
+        $x_0 \le 1.5$ & $(1,0)$ & $(3,2)$ & $0.400000$ & $0.044444$ & $0.809126$ & $0.109170$ \\
+        $x_0 \le 2.5$ & $(2,0)$ & $(2,2)$ & $0.333333$ & $0.111111$ & $0.666667$ & $0.251629$ \\
+        \textbf{$x_0 \le 3.5$} & \textbf{$(3,0)$} & \textbf{$(1,2)$} & \textbf{$0.222222$} & \textbf{$0.222222$} & \textbf{$0.459148$} & \textbf{$0.459148$} \\
+        $x_0 \le 4.5$ & $(3,1)$ & $(1,1)$ & $0.416667$ & $0.027778$ & $0.874186$ & $0.044110$ \\
+        $x_0 \le 5.5$ & $(4,1)$ & $(0,1)$ & $0.266667$ & $0.177778$ & $0.601607$ & $0.316689$ \\
+        $x_1 \le 1.5$ & $(1,0)$ & $(3,2)$ & $0.400000$ & $0.044444$ & $0.809126$ & $0.109170$ \\
+        $x_1 \le 2.5$ & $(3,2)$ & $(1,0)$ & $0.400000$ & $0.044444$ & $0.809126$ & $0.109170$ \\
+        \bottomrule
+    \end{tabular}
+\end{table*}
+
+Para ilustrar explícitamente el cálculo en el candidato ganador $x_0 \le 3.5$, el hijo izquierdo $S_L = \{P_1, P_2, P_3\}$ es puro con conteo $(3,0)$, por lo que $G(S_L) = 0$ y $H(S_L) = 0$. El hijo derecho $S_R = \{P_4, P_5, P_6\}$ tiene conteo $(1,2)$ con proporciones $1/3$ y $2/3$, por lo que $G(S_R) = 4/9$ y $H(S_R) \approx 0.918296$. Así:
+\begin{equation}
+\Delta G(R, 0, 3.5) = \frac{4}{9} - \left(\frac{3}{6}\cdot 0 + \frac{3}{6}\cdot \frac{4}{9}\right) = \frac{2}{9} \approx 0.222222,
+\label{eq:ejemplo_ganancia_gini_r}
+\end{equation}
+\begin{equation}
+\begin{aligned}
+\Delta H(R, 0, 3.5) &= 0.918296 - \left(\frac{3}{6}\cdot 0 + \frac{3}{6}\cdot 0.918296\right) \\
+&\approx 0.459148.
+\end{aligned}
+\label{eq:ejemplo_ganancia_ent_r}
+\end{equation}
+En ambos criterios, $x_0 \le 3.5$ obtiene la mayor ganancia estricta. El hijo izquierdo ($RI$) se convierte en \textbf{hoja pura} con clase predicha $\hat{y} = 0$ y probabilidades $\hat{\mathbf{p}} = (1.0, 0.0)$, mientras que el hijo derecho ($RD$) continúa el proceso recursivo en profundidad $1$.
+
+\subsubsection{Iteraciones posteriores hasta completar el árbol}
+\label{subsubsec:ejemplo_recursion}
+
+\paragraph{Expansión del nodo $RD$ (profundidad $1$).}
+El nodo $RD$ agrupa a $\{P_4, P_5, P_6\}$ con conteo $(1,2)$, impureza $G(RD) = 4/9$ y $H(RD) \approx 0.918296$. En este subconjunto, $x_1$ toma constantemente el valor $2$, de modo que no genera candidatos. La variable $x_0$ presenta valores $\{4,5,6\}$ y dos umbrales candidatos:
+\begin{itemize}
+    \item $x_0 \le 4.5$: genera $S_L = \{P_4\}$ con conteo $(0,1)$ (puro) y $S_R = \{P_5, P_6\}$ con conteo $(1,1)$ ($G(S_R)=0.5$, $H(S_R)=1.0$). Sus ganancias son $\Delta G = \frac{4}{9} - \frac{2}{3}(0.5) = \frac{1}{9} \approx 0.111111$ y $\Delta H = 0.918296 - \frac{2}{3}(1.0) \approx 0.251629$.
+    \item $x_0 \le 5.5$: genera $S_L = \{P_4, P_5\}$ con conteo $(1,1)$ y $S_R = \{P_6\}$ con conteo $(0,1)$, obteniendo exactamente las mismas ganancias ($\Delta G \approx 0.111111$, $\Delta H \approx 0.251629$).
+\end{itemize}
+Al existir empate entre ambos umbrales de $x_0$, la regla determinista selecciona el menor umbral: $x_0 \le 4.5$. El hijo izquierdo ($RDI$) queda como \textbf{hoja pura} con $\hat{y} = 1$ ($\hat{\mathbf{p}} = (0.0, 1.0)$) y el hijo derecho ($RDD$) pasa a profundidad $2$.
+
+\paragraph{Expansión del nodo $RDD$ (profundidad $2$).}
+El nodo $RDD$ contiene a $\{P_5, P_6\}$ con conteo $(1,1)$, $G(RDD) = 0.5$ y $H(RDD) = 1.0$. Dado que $x_1 = 2$ es constante, el único candidato válido es $x_0 \le 5.5$, que separa exactamente $P_5$ en el hijo izquierdo $RDDI$ (hoja pura $(1,0)$, $\hat{y}=0$) y $P_6$ en el hijo derecho $RDDD$ (hoja pura $(0,1)$, $\hat{y}=1$), alcanzando ganancias máximas $\Delta G = 0.5$ y $\Delta H = 1.0$.
+
+\subsubsection{Árbol resultante y predicciones}
+\label{subsubsec:ejemplo_resultado}
+
+Tanto con Gini como con entropía, el modelo converge a la misma estructura de $7$ nodos totales ($3$ nodos internos y $4$ hojas) y profundidad máxima $3$, resumida en la Tabla~\ref{tab:ejemplo_arbol_final}.
+
+\begin{table}
+    \caption{Resumen estructural y reglas de decisión del árbol resuelto a mano.}
+    \label{tab:ejemplo_arbol_final}
+    \centering
+    \begin{tabular}{lllll}
+        \toprule
+        Nodo & Prof. & Condición / Tipo & Muestras & Salida \\
+        \midrule
+        $R$ & 0 & $x_0 \le 3.5$ & $(4,2)$ & $\to RI / RD$ \\
+        $RI$ & 1 & Hoja pura & $(3,0)$ & $\hat{y}=0$ \\
+        $RD$ & 1 & $x_0 \le 4.5$ & $(1,2)$ & $\to RDI / RDD$ \\
+        $RDI$ & 2 & Hoja pura & $(0,1)$ & $\hat{y}=1$ \\
+        $RDD$ & 2 & $x_0 \le 5.5$ & $(1,1)$ & $\to RDDI / RDDD$ \\
+        $RDDI$ & 3 & Hoja pura & $(1,0)$ & $\hat{y}=0$ \\
+        $RDDD$ & 3 & Hoja pura & $(0,1)$ & $\hat{y}=1$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Al recorrer el árbol sobre las seis instancias originales $P_1, \dots, P_6$, el modelo predice $[0, 0, 0, 1, 0, 1]$, logrando $6/6$ aciertos ($100\,\%$ de exactitud en entrenamiento). Por ejemplo, una instancia de prueba $\mathbf{x}^* = (4.8, 2.0)$ sigue la ruta $R$ ($4.8 > 3.5 \to RD$) $\rightarrow$ $RD$ ($4.8 > 4.5 \to RDD$) $\rightarrow$ $RDD$ ($4.8 \le 5.5 \to RDDI$), recibiendo la predicción por mayoría $\hat{y} = 0$ con probabilidad $\hat{\mathbf{p}} = (1.0, 0.0)$.

@@ -1,0 +1,95 @@
+% ==========================================================
+% INSTRUCCIONES PARA EL RESPONSABLE DE ESTA SECCIÓN
+% ==========================================================
+% - Redactar en español académico (excepto el abstract en inglés).
+% - Usar \subsubsection{} dentro de una subsección; si el archivo
+%   corresponde a una sección, se permite \subsection{} cuando proceda.
+% - Citar fuentes mediante \cite{clave}; guardar referencias reales
+%   en bibliografia/integranteX.bib. Evitar claves duplicadas.
+% - Se permiten ecuaciones, tablas, figuras, listas, \label{} y \ref{}.
+% - Consultar FORMATOS_COMUNES_LATEX.tex para ejemplos de formato.
+% - No repetir el encabezado definido en sigconf.tex.
+% - No agregar \documentclass, \usepackage, \begin{document},
+%   \end{document}, \bibliography ni \bibliographystyle.
+% - No modificar márgenes, fuentes, espaciados ni sigconf.tex.
+% - No inventar resultados ni referencias. Explicar y justificar.
+% - Las instrucciones son comentarios; no aparecen en el PDF.
+% ==========================================================
+% RESPONSABLE: INTEGRANTE 3
+% ARCHIVO: 03_02_cart.tex
+% TEMA: Algoritmo CART: divisiones, recursión y criterios de parada
+% ==========================================================
+% DESARROLLAR:
+% - División binaria y construcción recursiva del árbol.
+% - Ordenar valores distintos por variable y evaluar los puntos medios como umbrales
+%   candidatos.
+% - Seleccionar la mejor división válida según reducción de impureza.
+% - Criterios de parada: pureza, ausencia de división útil, max_depth, min_samples_split
+%   y min_samples_leaf.
+% - Recorrido desde raíz hasta hoja y predicción por mayoría; tratamiento de empates.
+% ==========================================================
+
+\subsubsection{Principio de particionamiento binario y recursión}
+\label{subsubsec:cart_principio}
+
+El algoritmo CART (\textit{Classification and Regression Trees}) construye un árbol de decisión binario mediante particionamiento recursivo de arriba hacia abajo (\textit{top-down}) sobre el espacio de características $\mathbb{R}^d$ \cite{breiman1984cart, loh2011trees}. Partiendo del conjunto completo de entrenamiento $S = \{(\mathbf{x}_i, y_i)\}_{i=1}^{n}$ en el nodo raíz (profundidad $0$), cada nodo interno selecciona una única característica $j^* \in \{0, \dots, d-1\}$ y un umbral real $\theta^*$ para dividir el subconjunto local $S$ en dos subconjuntos disjuntos mediante una prueba axial:
+\begin{equation}
+\begin{aligned}
+S_L(j, \theta) &= \{(\mathbf{x}_i, y_i) \in S : x_{i,j} \le \theta\}, \\
+S_R(j, \theta) &= \{(\mathbf{x}_i, y_i) \in S : x_{i,j} > \theta\}.
+\end{aligned}
+\label{eq:cart_particion_binaria}
+\end{equation}
+Geométricamente, la Ecuación~\eqref{eq:cart_particion_binaria} particiona el dominio en hiperrectángulos paralelos a los ejes coordenados \cite{hastie2009esl, murthy1998survey}. El mismo procedimiento se invoca de manera recursiva sobre $S_L$ y $S_R$ incrementando la profundidad en una unidad ($p + 1$) hasta que algún criterio de parada convierte el subconjunto actual en un nodo terminal u hoja \cite{rokach2005topdown}. Dado que cada decisión es localmente óptima sin retroceso (\textit{greedy}), el árbol obtenido depende de la secuencia de cortes elegida en los niveles superiores \cite{murthy1998survey}.
+
+\subsubsection{Búsqueda de divisiones candidatas por variable y umbral}
+\label{subsubsec:cart_candidatos}
+
+Para variables numéricas continuas o discretas ordenables, evaluar todos los infinitos cortes reales posibles resulta innecesario, porque la asignación de muestras a $S_L$ y $S_R$ solo cambia entre valores distintos observados en el nodo \cite{quinlan1986induction, breiman1984cart}. En consecuencia, para cada característica $j \in \{0, \dots, d-1\}$ dentro del subconjunto $S$:
+\begin{enumerate}
+    \item Se extraen y ordenan de forma estrictamente creciente los valores distintos presentes en $S$: $v_1 < v_2 < \dots < v_m$.
+    \item Si $m \le 1$, la característica es constante en ese nodo y no genera divisiones candidatas.
+    \item En caso contrario ($m \ge 2$), se construyen $m - 1$ umbrales candidatos como los puntos medios entre pares consecutivos:
+    \begin{equation}
+    \theta_r = \frac{v_r + v_{r+1}}{2}, \qquad r = 1, \dots, m - 1.
+    \label{eq:cart_puntos_medios}
+    \end{equation}
+\end{enumerate}
+El uso de puntos medios definidos en la Ecuación~\eqref{eq:cart_puntos_medios} ubica la frontera de decisión a igual distancia entre muestras adyacentes y evita ambigüedades numéricas cuando las observaciones coinciden exactamente con un punto de corte \cite{loh2011trees}.
+
+\subsubsection{Selección de la mejor división y tratamiento de empates}
+\label{subsubsec:cart_seleccion}
+
+Sea $I(S)$ la medida de impureza del nodo (índice de Gini o entropía de Shannon). Toda pareja candidata $(j, \theta)$ induce una impureza ponderada de los hijos y una reducción de impureza o ganancia de información $\Delta I(S, j, \theta)$ dada por:
+\begin{equation}
+\Delta I(S, j, \theta) = I(S) - \left(\frac{|S_L|}{|S|} I(S_L) + \frac{|S_R|}{|S|} I(S_R)\right),
+\label{eq:cart_ganancia}
+\end{equation}
+donde $|S|$, $|S_L|$ y $|S_R|$ denotan los tamaños de cada subconjunto y $|S_L| + |S_R| = |S|$ \cite{breiman1984cart, rokach2005topdown}. El algoritmo recorre todas las variables y sus umbrales candidatos válidos (aquellos que cumplen la restricción mínima de muestras por hoja), seleccionando la pareja óptima $(j^*, \theta^*)$ que maximiza $\Delta I$:
+\begin{equation}
+(j^*, \theta^*) = \arg\max_{(j,\theta) \in \mathcal{C}(S)} \Delta I(S, j, \theta).
+\label{eq:cart_argmax}
+\end{equation}
+
+En conjuntos discretos o pequeños pueden producirse empates exactos entre dos o más candidatos con idéntica ganancia máxima $\Delta I$. Para garantizar reproducibilidad completa entre ejecuciones sin depender de permutaciones aleatorias en este paso, se adopta una regla de desempate determinista: se conserva la primera división evaluada en orden lexicográfico ascendente de índice de característica $j$ y, dentro de una misma característica, de umbral $\theta$ (con tolerancia numérica estricta para evitar sustituciones por error de punto flotante) \cite{rokach2005topdown}.
+
+\subsubsection{Criterios de parada durante la recursión}
+\label{subsubsec:cart_parada}
+
+La expansión recursiva de un nodo con subconjunto $S$ en profundidad $p$ se detiene y el nodo se declara hoja si se verifica cualquiera de las siguientes condiciones de prepoda \cite{breiman1984cart, rokach2005topdown, loh2011trees}:
+\begin{itemize}
+    \item \textbf{Pureza del nodo:} Todas las muestras de $S$ pertenecen a una misma clase ($I(S) = 0$), por lo que ninguna partición puede mejorar la homogeneidad.
+    \item \textbf{Profundidad máxima (\texttt{max\_depth}):} Si se especifica un límite $D_{\max}$ y se alcanza $p = D_{\max}$, no se evalúan nuevas divisiones.
+    \item \textbf{Mínimo de muestras para dividir (\texttt{min\_samples\_split}):} Si $|S| < n_{\text{split}}$, el nodo no posee suficiente soporte muestral para intentar una partición.
+    \item \textbf{Mínimo de muestras por hoja (\texttt{min\_samples\_leaf}) y ausencia de división útil:} Solo son admisibles las particiones tales que $|S_L| \ge n_{\text{leaf}}$ y $|S_R| \ge n_{\text{leaf}}$. Si ninguna pareja $(j, \theta)$ satisface esa cota, o si la máxima ganancia alcanzable no es estrictamente positiva ($\Delta I \le 0$), el nodo se convierte en hoja.
+\end{itemize}
+
+\subsubsection{Recorrido del árbol y predicción por mayoría}
+\label{subsubsec:cart_prediccion}
+
+En cada hoja $h$ se almacena el conteo de clases de las muestras $S_h$ que alcanzaron dicha región y la distribución de frecuencias relativas $\hat{\mathbf{p}}_h = (n_{h,1}/|S_h|, \dots, n_{h,K}/|S_h|)$. Para clasificar una nueva observación $\mathbf{x}$, se inicia el recorrido en la raíz: en cada nodo interno se evalúa la regla $x_{j^*} \le \theta^*$; si es verdadera se desciende al hijo izquierdo y en caso contrario al derecho, repitiendo el proceso hasta llegar a una hoja $h(\mathbf{x})$ \cite{breiman1984cart, hastie2009esl}. La clase predicha corresponde a la moda local (predicción por mayoría):
+\begin{equation}
+\hat{y}(\mathbf{x}) = \arg\max_{c \in \{1, \dots, K\}} n_{h(\mathbf{x}), c}.
+\label{eq:cart_mayoria}
+\end{equation}
+En caso de empate entre clases con igual frecuencia máxima en la hoja, la Ecuación~\eqref{eq:cart_mayoria} se resuelve de manera determinista eligiendo la clase de menor índice en el orden de clases aprendido en el entrenamiento. Si el árbol se detiene en la raíz sin divisiones, toda entrada recibe la clase mayoritaria global del conjunto de entrenamiento.
