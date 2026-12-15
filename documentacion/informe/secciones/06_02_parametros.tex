@@ -1,0 +1,79 @@
+% ==========================================================
+% INSTRUCCIONES PARA EL RESPONSABLE DE ESTA SECCIÓN
+% ==========================================================
+% - Redactar en español académico (excepto el abstract en inglés).
+% - Usar \subsubsection{} dentro de una subsección; si el archivo
+%   corresponde a una sección, se permite \subsection{} cuando proceda.
+% - Citar fuentes mediante \cite{clave}; guardar referencias reales
+%   en bibliografia/integranteX.bib. Evitar claves duplicadas.
+% - Se permiten ecuaciones, tablas, figuras, listas, \label{} y \ref{}.
+% - Consultar FORMATOS_COMUNES_LATEX.tex para ejemplos de formato.
+% - No repetir el encabezado definido en sigconf.tex.
+% - No agregar \documentclass, \usepackage, \begin{document},
+%   \end{document}, \bibliography ni \bibliographystyle.
+% - No modificar márgenes, fuentes, espaciados ni sigconf.tex.
+% - No inventar resultados ni referencias. Explicar y justificar.
+% - Las instrucciones son comentarios; no aparecen en el PDF.
+% ==========================================================
+% RESPONSABLE: INTEGRANTE 3
+% ARCHIVO: 06_02_parametros.tex
+% TEMA: Conteo de parámetros y evidencias
+% ==========================================================
+% DESARROLLAR:
+% - Aplicar la convención de conteo de 3.5 a la estructura realmente aprendida.
+% - Reportar nodos, hojas, profundidad, cantidades y cálculo justificado.
+% - Adjuntar evidencia de las pruebas y contrastar resultados con las propiedades
+%   esperadas.
+% ==========================================================
+
+\subsubsection{Aplicación de la convención de conteo de parámetros}
+\label{subsubsec:param_convencion}
+
+A diferencia de los modelos paramétricos de arquitectura fija, en un árbol de decisión CART la cantidad de parámetros aprendidos depende de la topología resultante tras ejecutar \texttt{fit()}. Conforme a la convención adoptada por el proyecto (presentada en el fundamento de la Sección~3.5 y documentada en el protocolo experimental), no se cuentan los hiperparámetros de configuración (\texttt{max\_depth}, \texttt{min\_samples\_split}, \texttt{min\_samples\_leaf}, \texttt{criterion} y \texttt{random\_state}), sino exclusivamente los valores ajustados a partir de los datos:
+\begin{equation}
+P = 2 \cdot N_{\text{internos}} + (K - 1) \cdot N_{\text{hojas}},
+\label{eq:param_convencion}
+\end{equation}
+donde $N_{\text{internos}} = N_{\text{nodos}} - N_{\text{hojas}}$ representa el número de nodos de decisión y $K$ el número de clases del problema. La Ecuación~\eqref{eq:param_convencion} se justifica por dos razones estructurales:
+\begin{enumerate}
+    \item Cada \textbf{nodo interno} almacena dos parámetros aprendidos: el índice de la característica seleccionada $j^*$ y el umbral numérico de partición $\theta^*$ \cite{breiman1984cart, hastie2009esl}.
+    \item Cada \textbf{hoja} almacena la distribución empírica de probabilidades de clase $(\hat{p}_1, \dots, \hat{p}_K)$; dado que $\sum_{k=1}^{K} \hat{p}_k = 1$, únicamente $K - 1$ probabilidades son linealmente independientes (y determinan de manera única la clase mayoritaria predicha).
+\end{enumerate}
+
+En todo árbol binario estricto generado por CART se cumplen las identidades $N_{\text{internos}} = N_{\text{hojas}} - 1$ y $N_{\text{nodos}} = 2 N_{\text{hojas}} - 1$. Asimismo, para una profundidad máxima $D_{\max}$ se verifica la cota superior $N_{\text{hojas}} \le 2^{D_{\max}}$ \cite{breiman1984cart}, lo que acota el número máximo de parámetros aprendidos por el modelo antes de entrenar.
+
+\subsubsection{Evidencias de conteo sobre el ejemplo manual y los experimentos}
+\label{subsubsec:param_evidencias}
+
+La prueba unitaria \texttt{test\_parametros} del módulo \texttt{TestExplicabilidad} valida que el conteo reportado por el modelo coincida con la Ecuación~\eqref{eq:param_convencion} en distintas configuraciones. Para el ejemplo manual de la Sección~\ref{subsubsec:ejemplo_resultado} ($K = 2$, $N_{\text{nodos}} = 7$, $N_{\text{hojas}} = 4$, $N_{\text{internos}} = 3$), el cálculo directo arroja:
+\begin{equation}
+P_{\text{manual}} = 2 \cdot (3) + (2 - 1) \cdot (4) = 10,
+\label{eq:param_manual}
+\end{equation}
+valor idéntico al campo \texttt{parametros\_convencion = 10.0} verificado tanto para Gini como para entropía en \texttt{verificacion\_\-manual\_\-provisional.csv}.
+
+La Tabla~\ref{tab:param_evidencias} contrasta la aplicación de la Ecuación~\eqref{eq:param_convencion} sobre el ejemplo manual, las corridas de verificación (\texttt{tiempos\_\-verificacion.csv}) y los resúmenes experimentales de cinco semillas (\texttt{exp01\_\-profundidad\_\-resumen.csv} y \texttt{exp02\_\-criterios\_\-resumen.csv}). En todos los casos, los promedios y desviaciones estándar observados concuerdan exactamente con la relación teórica entre nodos internos, hojas y número de clases.
+
+\begin{table*}
+    \caption{Conteo de parámetros aprendidos según la convención del proyecto ($P = 2 N_{\text{internos}} + (K-1) N_{\text{hojas}}$) en verificación y experimentos.}
+    \label{tab:param_evidencias}
+    \centering
+    \begin{tabular}{llccccc}
+        \toprule
+        Escenario / Experimento & Configuración & $K$ & Nodos ($N_{\text{nodos}}$) & Internos ($N_{\text{int}}$) & Hojas ($N_{\text{hojas}}$) & Parámetros ($P$) \\
+        \midrule
+        Ejemplo manual (Gini y Entropía) & Sin límite de prof. & 2 & $7.00$ & $3.00$ & $4.00$ & $10.00$ \\
+        Verificación \texttt{iris} (semilla 42) & \texttt{max\_depth = 3} & 3 & $9.00$ & $4.00$ & $5.00$ & $18.00$ \\
+        Verificación \texttt{make\_moons} (semilla 42) & \texttt{max\_depth = 3} & 2 & $11.00$ & $5.00$ & $6.00$ & $16.00$ \\
+        Exp. 1 \texttt{make\_moons} (5 semillas) & \texttt{max\_depth = 1}, Gini & 2 & $3.00 \pm 0.00$ & $1.00$ & $2.00 \pm 0.00$ & $4.00 \pm 0.00$ \\
+        Exp. 1 \texttt{make\_moons} (5 semillas) & \texttt{max\_depth = 2}, Gini & 2 & $7.00 \pm 0.00$ & $3.00$ & $4.00 \pm 0.00$ & $10.00 \pm 0.00$ \\
+        Exp. 1 \texttt{make\_moons} (5 semillas) & \texttt{max\_depth = 5}, Gini & 2 & $25.40 \pm 3.29$ & $12.20$ & $13.20 \pm 1.64$ & $37.60 \pm 4.93$ \\
+        Exp. 1 \texttt{make\_moons} (5 semillas) & Sin límite, Gini & 2 & $36.20 \pm 3.35$ & $17.60$ & $18.60 \pm 1.67$ & $53.80 \pm 5.02$ \\
+        Exp. 2 \texttt{make\_moons} (5 semillas) & \texttt{max\_depth = 5}, Entropía & 2 & $19.00 \pm 0.00$ & $9.00$ & $10.00 \pm 0.00$ & $28.00 \pm 0.00$ \\
+        Exp. 2 \texttt{iris} (5 semillas) & \texttt{max\_depth = 5}, Gini & 3 & $15.40 \pm 0.89$ & $7.20$ & $8.20 \pm 0.45$ & $30.80 \pm 1.79$ \\
+        Exp. 2 \texttt{iris} (5 semillas) & \texttt{max\_depth = 5}, Entropía & 3 & $14.60 \pm 0.89$ & $6.80$ & $7.80 \pm 0.45$ & $29.20 \pm 1.79$ \\
+        \bottomrule
+    \end{tabular}
+\end{table*}
+
+De la Tabla~\ref{tab:param_evidencias} se comprueba que en \texttt{iris} ($K = 3$), cada hoja aporta $K - 1 = 2$ parámetros, por lo que la expresión se simplifica a $P = 2(N_{\text{internos}} + N_{\text{hojas}}) = 2 N_{\text{nodos}}$ (por ejemplo, $2 \times 15.40 = 30.80$ con Gini y $2 \times 14.60 = 29.20$ con entropía), mientras que en problemas binarios ($K = 2$) se reduce a $P = 2 N_{\text{nodos}} - N_{\text{hojas}}$. Esta verificación confirma que la complejidad paramétrica efectiva del árbol crece de forma controlada con la profundidad y las restricciones de prepoda, y que las métricas reportadas en las pruebas y experimentos son internamente consistentes.
