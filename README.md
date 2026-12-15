@@ -3,9 +3,13 @@
 **Aprendizaje supervisado: fundamento matemático e implementación desde cero del árbol de decisión CART**
 
 Escuela Superior Politécnica de Chimborazo (ESPOCH)
+
 Carrera de Software
+
 Base de Conocimiento
+
 Grupo 1 
+
 Septiembre 2026 – Febrero 2027
 
 ## Descripción
