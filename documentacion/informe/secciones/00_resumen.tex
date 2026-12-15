@@ -1,0 +1,31 @@
+% ==========================================================
+% INSTRUCCIONES PARA EL RESPONSABLE DE ESTA SECCIÓN
+% ==========================================================
+% - Redactar en español académico (excepto el abstract en inglés).
+% - Usar \subsubsection{} dentro de una subsección; si el archivo
+%   corresponde a una sección, se permite \subsection{} cuando proceda.
+% - Citar fuentes mediante \cite{clave}; guardar referencias reales
+%   en bibliografia/integranteX.bib. Evitar claves duplicadas.
+% - Se permiten ecuaciones, tablas, figuras, listas, \label{} y \ref{}.
+% - Consultar FORMATOS_COMUNES_LATEX.tex para ejemplos de formato.
+% - No repetir el encabezado definido en sigconf.tex.
+% - No agregar \documentclass, \usepackage, \begin{document},
+%   \end{document}, \bibliography ni \bibliographystyle.
+% - No modificar márgenes, fuentes, espaciados ni sigconf.tex.
+% - No inventar resultados ni referencias. Explicar y justificar.
+% - Las instrucciones son comentarios; no aparecen en el PDF.
+% ==========================================================
+% RESPONSABLE: INTEGRANTE 1
+% ARCHIVO: 00_resumen.tex
+% TEMA: Resumen en español
+% ==========================================================
+% DESARROLLAR:
+% - Problema, propósito y algoritmo estudiado.
+% - Método: implementación propia, verificación y diseño experimental.
+% - Principales hallazgos reales y conclusión; redactar al finalizar.
+% ==========================================================
+
+% Escribir el contenido aquí.
+% Eliminar la siguiente línea cuando se redacte el contenido.
+En el presente trabajo se estudia el funcionamiento y acoplamiento del algoritmo CART en problemas de clasificación supervisada donde se tuvo énfasis en la selección de divisiones y la capacidad de generalización; dentro de este proyecto se desarrolló una implementación propia en Python y NumPy con los criterios de impureza de Gini y entropía, la cual se fue siguiendo mediante la metodología CRISP-ML(Q). Para la verificación se reprodujo un ejemplo matemático de seis muestras en donde se superó 64 pruebas unitarias y ademas donde se realizaron cinco experimentos controlados con los conjuntos Iris y Make Moons, los cuales fueron desarrollados mediante 26 configuraciones y cinco semillas que nos dio un total de 130 ejecuciones. Para ser especificos en Make Moons el árbol sin límite de profundidad alcanzó una exactitud media del 100\% en entrenamiento y del 93\% en prueba, esto debido a que al exigir cinco muestras por hoja, sin limitar la profundidad, pudimos obtener una exactitud media de prueba del 94,33\%. Mientras que Gini y entropía nos presentaron diferencias pequeñas en exactitud en el campo de la alteración del 20\% de las etiquetas redujo la exactitud media de prueba del 92\% al 81,67\%. Para finalizar pudimos observar cambios estructurales ante variaciones del entrenamiento. Asi mismo se desarrolló un simulador en Streamlit para visualizar el árbol y sus fronteras de decisión por niveles, donde sus resultados muestran la necesidad de controlar el crecimiento del árbol, evaluar su estabilidad y generalización.
+

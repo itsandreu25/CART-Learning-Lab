@@ -1,0 +1,125 @@
+% ==========================================================
+% INSTRUCCIONES PARA EL RESPONSABLE DE ESTA SECCIÓN
+% ==========================================================
+% - Redactar en español académico (excepto el abstract en inglés).
+% - Usar \subsubsection{} dentro de una subsección; si el archivo
+%   corresponde a una sección, se permite \subsection{} cuando proceda.
+% - Citar fuentes mediante \cite{clave}; guardar referencias reales
+%   en bibliografia/integranteX.bib. Evitar claves duplicadas.
+% - Se permiten ecuaciones, tablas, figuras, listas, \label{} y \ref{}.
+% - Consultar FORMATOS_COMUNES_LATEX.tex para ejemplos de formato.
+% - No repetir el encabezado definido en sigconf.tex.
+% - No agregar \documentclass, \usepackage, \begin{document},
+%   \end{document}, \bibliography ni \bibliographystyle.
+% - No modificar márgenes, fuentes, espaciados ni sigconf.tex.
+% - No inventar resultados ni referencias. Explicar y justificar.
+% - Las instrucciones son comentarios; no aparecen en el PDF.
+% ==========================================================
+% RESPONSABLE: INTEGRANTE 1
+% ARCHIVO: 02_02_funcionamiento.tex
+% TEMA: Funcionamiento, entradas y salidas
+% ==========================================================
+% DESARROLLAR:
+% - Variables predictoras, etiquetas, clases y probabilidades.
+% - Ejemplo intuitivo de cómo se aprenden reglas y se predice una clase.
+% - Explicar división recursiva del espacio sin repetir el desarrollo matemático de la
+%   sección 3.
+% ==========================================================
+
+\subsubsection{Entradas del modelo}
+En esta parte el entrenamiento requiere una matriz de características $X\in\mathbb{R}^{n\times d}$ y un vector de etiquetas $y=(y_1,\ldots,y_n)$, donde $n$  nos ayuda a representar el número de muestras y $d$ la cantidad de variables predictoras. Ademas, cada fila de $X$ nos ayuda a describir una observación y tambien su posición correspondiente en $y$ nos indica la clase conocida. Debemos tener en cuenta que en el modelo propio, las características deben ser numéricas y finitas donde las etiquetas se codifican internamente conservando sus valores originales para la predicción.
+
+En a Tabla~\ref{tab:i1_datos_proyecto}  se presentan los conjuntos seleccionados por el equipo, en este caso Iris permite estudiar clasificación multiclase a partir de cuatro medidas del sépalo y pétalo, por otro lado Make Moons contiene dos coordenadas por observación y dos clases adicionalmente su geometría permite visualizar las fronteras de decisión en un plano, de manera que en este último conjunto se puede ver que fue generado con ruido gaussiano de 0,20 en las características y semilla de generación 42, como resultado ambos se dividen de forma estratificada en 80\,\% de entrenamiento y 20\,\% de prueba en base a el protocolo experimental del proyecto.
+
+\begin{table}[htbp]
+    \caption{Conjuntos de datos empleados en el proyecto.}
+    \label{tab:i1_datos_proyecto}
+    \centering
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        \textbf{Característica} & \textbf{Iris} & \textbf{Make Moons} \\
+        \midrule
+        Observaciones & 150 & 300 \\
+        Variables & 4 & 2 \\
+        Clases & 3 & 2 \\
+        Entrenamiento & 120 & 240 \\
+        Prueba & 30 & 60 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsubsection{Aprendizaje de reglas}
+Para el aprendizaje de las reglas el árbol comienza en la raíz con todas las muestras de entrenamiento, es alli donde CART evalúa posibles divisiones de las características y nos ayuda a seleccionar aquella que reduce más la impureza entre las alternativas válidas, de manera que las muestras se distribuyen en dos nodos hijos y el proceso se repite sobre cada subconjunto, dando como resultado que si se cumple una condición de parada o en tal caso no existe una división que produzca una mejora suficiente, el nodo se conservara como hoja \cite{breiman1984cart,hastie2009esl}.
+
+Como podemos observar en la clase \texttt{ArbolDecisionPropio}, el método \texttt{fit(X, y)} ejecuta el entrenamiento, y por ende los umbrales, las características seleccionadas y las predicciones de las hojas quedan almacenados en el árbol. Debemos entender que las reglas no se escriben directamente, las reglas se aprenden a partir de las muestras, para entender el fundamento matemático de la selección de divisiones se desarrollara en la sección 3 del informe.
+
+\subsubsection{Ejemplo intuitivo de clasificación}
+Para que podamos ilustrar el proceso se plantea un caso hipotético de la clasificación del riesgo de defectos en módulos de software, en este caso se consideran dos variables predictoras: tanto las líneas de código (LOC) y la complejidad ciclomática (CC), ademas la etiqueta representa el riesgo asignado previamente a cada módulo. En a Tabla~\ref{tab:i1_ejemplo_cart} se contienen datos ficticios con fines didácticos, no son resultados de un estudio real.
+
+\begin{table}[htbp]
+    \caption{Datos hipotéticos para clasificar módulos de software.}
+    \label{tab:i1_ejemplo_cart}
+    \centering
+    \begin{tabular}{@{}lrrl@{}}
+        \toprule
+        \textbf{Módulo} & \textbf{LOC} & \textbf{CC} & \textbf{Riesgo} \\
+        \midrule
+        M1 & 80  & 2  & Bajo \\
+        M2 & 120 & 4  & Bajo \\
+        M3 & 150 & 6  & Bajo \\
+        M4 & 180 & 3  & Bajo \\
+        M5 & 100 & 9  & Alto \\
+        M6 & 200 & 10 & Alto \\
+        M7 & 280 & 11 & Alto \\
+        M8 & 350 & 13 & Alto \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Dentro de la complejidad ciclomática se separan completamente las dos clases al establecer el umbral 7,5, el cual es el  punto medio entre los valores consecutivos 6 y 9. Seguidamente las cuatro muestras de riesgo bajo quedan a la izquierda y las cuatro de riesgo alto a la derecha. Las líneas de código no son necesarias para esta separación. La Figura~\ref{fig:i1_funcionamiento_cart} representa el árbol deducido del ejemplo.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{i1_funcionamiento_cart.pdf}
+    \caption{Árbol de clasificación para los datos hipotéticos de software. Elaboración propia.}
+    \Description{La raíz divide ocho módulos por complejidad 7,5; ambas hojas contienen cuatro módulos de una sola clase.}
+    \label{fig:i1_funcionamiento_cart}
+\end{figure}
+
+Si en tal caso un módulo nuevo con 160 líneas de código y complejidad ciclomática igual a 10 seguiría la rama derecha y recibiría la etiqueta de riesgo alto, mediante este ejemplo se muestra cómo se aprende y aplica una condición y es importante recalcar que no se establece que el umbral 7,5 sea válido para proyectos reales ni sustituye el ejercicio matemático de la sección 3.
+
+\subsubsection{Predicción de clases y probabilidades}
+En esta seccion que se centra después del entrenamiento, las observaciones nuevas recorren las condiciones desde la raíz hasta una hoja, donde no se necesitan sus etiquetas reales para generar predicciones. Dentro del método \texttt{predict(X)} nos devuelve la clase mayoritaria de la hoja alcanzada; \texttt{predict\_proba(X)} nos devuelve las frecuencias relativas de las clases con columnas ordenadas según el atributo \texttt{classes\_} del modelo propio.
+
+Es decir un ejemplo, si una hoja contiene diez muestras, ocho de la clase A y dos de la clase B, las probabilidades estimadas son 0,8 y 0,2, respectivamente y se predice A, es por ello que estas frecuencias describen la distribución observada en la hoja y no garantizan que la clasificación de una muestra nueva sea correcta \cite{james2023islp,blockeel2023decision}.
+
+
+\subsubsection{Comprobación práctica complementaria}
+
+Para complementar a la descripción del funcionamiento de CART nosotros realizamos una demostración con el conjunto de datos Iris mediante la clase \texttt{ArbolDecisionPropio}, es importante recalcar que se utilizaron 120 muestras para el entrenamiento y 30 para la prueba donde se  mantuvo una semilla de 42.
+
+El método \texttt{fit()} recibió las cuatro características de cada flor y sus respectivas etiquetas, despues mediante \texttt{predict()} se obtuvieron las clases predichas para el conjunto de prueba mientras que \texttt{predict\_proba()} nos permitio consultar las probabilidades de cada especie, siguiendo el orden del atributo \texttt{classes\_}.
+
+Plantemaos reducir la profundidad máxima de 3 a 2 ya que limitaría las divisiones del árbol y podría afectar su exactitud, sin emabargo para comprobarlo se modificó únicamente el parámetro de profundidad
+
+\begin{table}[htbp]
+    \caption{Resultados de la comprobación práctica con Iris.}
+    \label{tab:i1_demo_profundidad}
+    \centering
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Indicador} & \textbf{Original} & \textbf{Variante} \\
+        \midrule
+        Profundidad máxima & 3 & 2 \\
+        Semilla & 42 & 42 \\
+        Aciertos & 29 & 28 \\
+        Errores & 1 & 2 \\
+        Exactitud & 96,67\,\% & 93,33\,\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Como podemos observar en la Tabla~\ref{tab:i1_demo_profundidad}, al reducir la profundidad se obtuvo un acierto menos, equivalente a una disminución aproximada de 3,33 puntos porcentuales en la exactitud, es por ello que la profundidad de 3 permitió clasificar correctamente una muestra adicional.
+
+También se analizaron las probabilidades de clasificación, en donde una flor con longitud y ancho de sépalo de 5,0 y 2,3 cm, y longitud y ancho de pétalo de 3,3 y 1,0 cm fue clasificada correctamente como \textit{versicolor}. Asi con profundidad 2 las probabilidades obtenidas fueron 0\,\% para \textit{setosa}, 92,86\,\% para \textit{versicolor} y 7,14\,\% para \textit{virginica}, adicionalmente en la ejecución se comprobó que las probabilidades de cada uno de los cinco ejemplos exportados sumaran uno y mediante esta evidencia de la variante se pudo almacenar en el archivo \texttt{i1\_demo\_iris.csv}.Este aporte se centro en revisar el código, modificar la profundidad, ejecutar ambas configuraciones y comparar los resultados obtenidos. 
+

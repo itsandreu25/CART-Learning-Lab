@@ -1,0 +1,82 @@
+% ==========================================================
+% INSTRUCCIONES PARA EL RESPONSABLE DE ESTA SECCIÓN
+% ==========================================================
+% - Redactar en español académico (excepto el abstract en inglés).
+% - Usar \subsubsection{} dentro de una subsección; si el archivo
+%   corresponde a una sección, se permite \subsection{} cuando proceda.
+% - Citar fuentes mediante \cite{clave}; guardar referencias reales
+%   en bibliografia/integranteX.bib. Evitar claves duplicadas.
+% - Se permiten ecuaciones, tablas, figuras, listas, \label{} y \ref{}.
+% - Consultar FORMATOS_COMUNES_LATEX.tex para ejemplos de formato.
+% - No repetir el encabezado definido en sigconf.tex.
+% - No agregar \documentclass, \usepackage, \begin{document},
+%   \end{document}, \bibliography ni \bibliographystyle.
+% - No modificar márgenes, fuentes, espaciados ni sigconf.tex.
+% - No inventar resultados ni referencias. Explicar y justificar.
+% - Las instrucciones son comentarios; no aparecen en el PDF.
+% ==========================================================
+% RESPONSABLE: INTEGRANTE 1
+% ARCHIVO: 02_01_aprendizaje_supervisado.tex
+% TEMA: Aprendizaje supervisado y árboles de decisión
+% ==========================================================
+% DESARROLLAR:
+% - Definición, características y aprendizaje a partir de ejemplos etiquetados.
+% - Estructura: raíz, nodos internos, ramas y hojas.
+% - Clasificación frente a regresión; delimitar el modelo propio a clasificación.
+% ==========================================================
+
+\subsubsection{Fundamentos del aprendizaje supervisado}
+Para empezar el aprendizaje supervisado se basa en ajustar un modelo a raiz de ejemplos que relacionan y juntan características de entrada con una respuesta conocida. Por tanto, las observaciones de entrenamiento se representan mediante el conjunto
+\begin{equation}
+    D=\{(\mathbf{x}_i,y_i)\}_{i=1}^{n},
+    \label{eq:i1_datos_supervisados}
+\end{equation}
+donde $n$ es el numero de observaciones, $\mathbf{x}_i$ es el vector de caracteristicas de la observacion $i$ e $y_i$ es su respuesta o etiqueta. A partir de estos pares se adquiere una funcion $\hat{f}$ que permite estimar una salida $\hat{y}=\hat{f}(\mathbf{x})$ para una entrada nueva.
+
+Con estos fundamentos sabemos que durante el entrenamiento se conocen las respuestas, en cambio durante la predicción se encarga el modelo de recibir las características y de estimar la respuesta desconocida, adicionalmente a ello la evaluación sobre datos que no participaron en el ajuste nos permite estudiar su capacidad de generalizacion. Todo esto siempre con el objetivo  de aprender relaciones que sean útiles en observaciones nuevas mas no de memorizar los ejemplos \cite{james2023islp,hastie2009esl}.
+
+\subsubsection{Árboles de decisión y algoritmo CART}
+El árbol de decisión nos facilita la representacion de una función predictiva mediante una jerarquía de condiciones, dentro de cada condición se separa las observaciones segun el valor de una característica, por otro lado el recorrido por las ramas conduce a una predicción. En el año 1984, Leo Breiman, Jerome Friedman, Richard Olshen y Charles Stone publicaron \textit{Classification and Regression Trees}, una obra en donde se establecen los fundamentos de CART \cite{breiman1984cart}.
+
+Este metodo nos ayuda contruyendo divisiones binarias de forma recursiva para que en su clasificación pueda buscar separar los datos en grupos con etiquetas que sean lo más homogéneas posibles. Por tal causa, la implementación de nuestro proyecto considera Gini y entropia como unos criterios para evaluar las divisiones, a diferencia de un sistema experto con reglas definidas de antemano en donde las condiciones del arbol se obtienen mediante los ejemplos de entrenamiento y donde el programador establece el procedimiento que permite aprender dichas reglas \cite{hastie2009esl,blockeel2023decision}.
+
+\subsubsection{Estructura de un árbol de decisión}
+La Figura~\ref{fig:i1_estructura_arbol} presenta los cuatro elementos principales de un arbol binario:
+\begin{itemize}
+    \item \textbf{Raíz:} nodo inicial, contiene datos de entrenamiento.
+    \item \textbf{Nodos internos:} tienen las condiciones que dividen las observaciones en dos subconjuntos.
+    \item \textbf{Ramas:} unen cada nodo con sus hijos en base a el resultado de la condición.
+    \item \textbf{Hojas:} nodos terminales en los que se nombra una predicción.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{i1_estructura_arbol.pdf}
+    \caption{Estructura conceptual de un árbol de decisión binario. Elaboración propia.}
+    \Description{Un nodo raíz, dos divisiones binarias y tres hojas de clasificación.}
+    \label{fig:i1_estructura_arbol}
+\end{figure}
+
+Para entenderlo mejor para una característica numérica $x_j$, una condición tipica es $x_j\leq t$, en donde $t$ es el umbral aprendido, si se cumple, se sigue la rama izquierda, en caso contrario, la derecha. Por consiguiente cada recorrido finaliza en una hoja, ademas las condiciones de un camino pueden interpretarse en conjunto como una regla de decisión \cite{breiman1984cart,blockeel2023decision}.
+
+\subsubsection{Clasificación y regresión}
+En CART nos permite admitir dos variantes según la naturaleza de la variable objetivo y en su clasificación se predice una categoría como identificar un correo como spam o no spam. Dentro de las hojas nos permiten estimar la distribución de clases y asignar una etiqueta, en la parte de regresión se estima una variable numérica como el precio de una vivienda, adicionalmente a ello es relevante conocer que en un árbol de regresión con error cuadrático, la predicción habitual de una hoja es la media de las respuestas de las muestras que contiene. La Tabla~\ref{tab:i1_clasificacion_regresion} resume las diferencias \cite{james2023islp,hastie2009esl}.
+
+\begin{table}[htbp]
+    \caption{Comparación entre árboles de clasificación y regresión.}
+    \label{tab:i1_clasificacion_regresion}
+    \centering
+    \begin{tabular}{@{}p{0.22\linewidth}p{0.32\linewidth}p{0.32\linewidth}@{}}
+        \toprule
+        \textbf{Aspecto} & \textbf{Clasificación} & \textbf{Regresión} \\
+        \midrule
+        Objetivo & Categórico & Numérico \\
+        Salida & Clase o probabilidades & Valor numérico \\
+        Criterio habitual & Gini o entropía & Error cuadrático \\
+        Hoja & Clase mayoritaria & Media con error cuadrático \\
+        Ejemplo & Detección de spam & Estimación de precios \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Sabemos que aunque ambas variantes comparten el mecanismo de división recursiva, el proyecto desarrolla exclusivamente CART para clasificación binaria y multiclase con características numéricas.

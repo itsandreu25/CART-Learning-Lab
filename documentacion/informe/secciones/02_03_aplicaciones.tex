@@ -1,0 +1,71 @@
+% ==========================================================
+% INSTRUCCIONES PARA EL RESPONSABLE DE ESTA SECCIÓN
+% ==========================================================
+% - Redactar en español académico (excepto el abstract en inglés).
+% - Usar \subsubsection{} dentro de una subsección; si el archivo
+%   corresponde a una sección, se permite \subsection{} cuando proceda.
+% - Citar fuentes mediante \cite{clave}; guardar referencias reales
+%   en bibliografia/integranteX.bib. Evitar claves duplicadas.
+% - Se permiten ecuaciones, tablas, figuras, listas, \label{} y \ref{}.
+% - Consultar FORMATOS_COMUNES_LATEX.tex para ejemplos de formato.
+% - No repetir el encabezado definido en sigconf.tex.
+% - No agregar \documentclass, \usepackage, \begin{document},
+%   \end{document}, \bibliography ni \bibliographystyle.
+% - No modificar márgenes, fuentes, espaciados ni sigconf.tex.
+% - No inventar resultados ni referencias. Explicar y justificar.
+% - Las instrucciones son comentarios; no aparecen en el PDF.
+% ==========================================================
+% RESPONSABLE: INTEGRANTE 1
+% ARCHIVO: 02_03_aplicaciones.tex
+% TEMA: Aplicaciones, ventajas, limitaciones y supuestos
+% ==========================================================
+% DESARROLLAR:
+% - Al menos tres aplicaciones reales documentadas; preferir una local o de ingeniería de
+%   software.
+% - Ventajas, interpretabilidad, limitaciones y supuestos sobre los datos.
+% - Cuándo conviene utilizar el modelo y cuándo no.
+% ==========================================================
+
+\subsubsection{Aplicaciones reales de CART}
+Mediante los árboles de decisión que se aplican en distintos problemas de clasificación donde existen datos etiquetados, tenemos como resultado los siguientes estudios donde documentan el empleo de CART en ingeniería de software, monitoreo ambiental y medicina, es por ello que sus resultados pertenecen a investigaciones externas y no a los experimentos de este proyecto.
+
+\paragraph{Predicción de defectos de software.} Bowes, Hall y Petri{\'c} compararon RPart que es una implementación de CART conjutanmente con otros clasificadores en conjuntos de datos de la NASA, proyectos de código abierto y sistemas comerciales, aqui los modelos buscaban distinguir unidades defectuosas de aquellas sin defectos, por ende en el conjunto Ant, RPart registró un 63\,\% de cambios de predicción según la medida de inestabilidad utilizada por los autores en sus ejecuciones de validación cruzada \cite{bowes2018defects}. Este caso es relevante debido a que para el aseguramiento de la calidad, un clasificador puede orientar la revisión y las pruebas hacia componentes de mayor riesgo pero es fundamente y necesario examinar la consistencia de sus predicciones.
+
+\paragraph{Monitoreo ambiental en Chimborazo.} Carrasco Baquero y colaboradores analizaron cambios en 16 humedales de la Reserva de Producción de Fauna Chimborazo entre 1986 y 2022 con participación de investigadores de la ESPOCH, aqui compararon Smile CART, Random Forest y máquinas de soporte vectorial en Google Earth Engine mediante imágenes Landsat y datos de campo, como resultados de la clasificación se distinguió suelo desnudo, vegetación hidrófila oportunista, agricultura, nieve, agua y pajonal. En la Tabla 2 del estudio, CART obtuvo exactitudes globales entre 80\,\% y 87\,\%, según el año, los autores seleccionaron Random Forest para el analisis principal \cite{carrasco2025wetlands}. Como conclusion de esta aplicación local se permite reconocer el valor de CART como alternativa de clasificación de información territorial sin asumir que siempre sea el modelo más adecuado.
+
+\paragraph{Predicción de resultados clínicos.} Guilbault y colaboradores evaluaron dos modelos CART para estimar la posibilidad de supervivencia con resultado neurológico favorable después de una reanimación cardiopulmonar hospitalaria, para ello la validación externa incluyó 287 adultos atendidos en el Hospital Universitario de Skåne, Suecia. Mediante esto los modelos alcanzaron áreas bajo la curva ROC de 0,77 y 0,71 respectivamente, en este caso los autores recomendaron validaciones en poblaciones más amplias antes de extender su utilización \cite{guilbault2017cart}. Podemos observar como en este estudio se muestra la utilidad potencial de las reglas interpretables para apoyar el análisis clínico.
+
+\begin{table}[htbp]
+    \caption{Aplicaciones documentadas del algoritmo CART.}
+    \label{tab:i1_aplicaciones_cart}
+    \centering
+    \begin{tabular}{@{}p{0.25\linewidth}p{0.48\linewidth}p{0.15\linewidth}@{}}
+        \toprule
+        \textbf{Área} & \textbf{Aplicación} & \textbf{Fuente} \\
+        \midrule
+        Software & Predicción de defectos & \cite{bowes2018defects} \\
+        Medioambiente & Cobertura terrestre en Chimborazo & \cite{carrasco2025wetlands} \\
+        Medicina & Pronóstico tras reanimación cardiopulmonar & \cite{guilbault2017cart} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+La Tabla~\ref{tab:i1_aplicaciones_cart} resume los casos. Es fundamente distinguir que en los tres se aprende a clasificar observaciones a partir de características pero las métricas y objetivos son distintos por tal razon no corresponde comparar directamente sus cifras como si pertenecieran al mismo experimento.
+
+\subsubsection{Ventajas e interpretabilidad}
+Mediante un arbol pequeño podemos permitirnos identificar las condiciones que intervienen en una predicción lo que a nosotros nos ayudar a facilitar la revision de las reglas y a comunicar el resultado. Es indispensable que sepamos que CART es un método no paramétrico que no exige una relación lineal entre las variables predictoras y la respuesta, de manera que las divisiones sucesivas nos permitan representar interacciones y relaciones no lineales, y nos permitan seleccionar características durante el entrenamiento. En condiciones normales es importante recalcar que las variables numéricas no requieren normalización y que la predicción recorre un camino de la raíz a una hoja, ademas de que el modelo admite clasificación binaria y multiclase \cite{james2023islp,hastie2009esl,blockeel2023decision}.
+
+\subsubsection{Limitaciones}
+Para entender las limitaciones, empezamos con qe el crecimiento sin suficiente control puede producir sobreajuste de manera que las reglas representan detalles particulares del conjunto de entrenamiento que no se mantienen en datos nuevos, adicionalmente a ello también existe inestabilidad, a razon de cambios pequeños en las muestras que pueden modificar las primeras divisiones y asi las ramas posteriores. Por otro lado la búsqueda voraz elige la mejor división local todo esto sin garantizar un árbol globalmente óptimo, ademas cuando los cortes se realizan sobre una característica a la vez, se obtienen regiones alineadas con los ejes de esta forma una separación curva o diagonal puede requerir numerosas divisiones, por ultimo el ruido en las etiquetas y el desbalance de clases también dificultan el aprendizaje y la evaluación en un árbol extenso ya que la interpretación resulta menos práctica aunque sus reglas individuales sean simples \cite{hastie2009esl,blockeel2023decision}.
+
+Todas estas limitaciones motivan a controlar la profundidad y el tamaño mínimo de las hojas, asi tambien como la evaluación ante el ruido y variaciones en el entrenamiento.
+
+\subsubsection{Supuestos y condiciones sobre los datos}
+Dentro de CART no se presupone normalidad ni linealidad, pero aun asi un modelo supervisado necesita etiquetas disponibles y consistentes con características que aporten información predictiva y muestras representativas de la población en la que se aplicará, por ello la preparación debe evitar filtraciones de información entre entrenamiento y prueba, en tal caso cuando las clases están desbalanceadas es conveniente examinar métricas adicionales a la exactitud global.
+
+Existen algunas variantes de CART donde se admiten variables categoricas y estrategias especificas para valores faltantes, sin embargo en la clase desarrollada en este proyecto recibe características numéricas finitas donde los valores faltantes o incompatibles necesitan tratamiento previo y las variables categóricas requieren una codificación apropiada \cite{breiman1984cart,james2023islp}.
+
+\subsubsection{Criterios de selección del modelo}
+Dentro de los criterios de seleccion CART resulta adecuado para datos tabulares etiquetados cuando nos interesa obtener reglas inspeccionables, cuando necesitamos representar relaciones no lineales o cuando necesitamos establecer un modelo de referencia, a diferencia de que su utilización es menos conveniente si se exige gran estabilidad frente a cambios de los datos, es desfavorable si las etiquetas contienen ruido sin tratamiento o si se necesitan fronteras suaves con pocas divisiones, adicionalmente a ello tampoco es una primera opción para imágenes, audio o texto sin una representación de características apropiada.
+
+Es importante tener en cuenta que cuando la exactitud y la estabilidad tienen prioridad sobre la interpretacion de un árbol individual, a nosotros nos conviene comparar alternativas como Random Forest o Gradient Boosting, y siempre la selección debe justificarse con una evaluación controlada y ajustarse al problema y nunca debemos asumir que existe un algoritmo superior para todos los conjuntos de datos \cite{blockeel2023decision,james2023islp}.
