@@ -30,6 +30,13 @@ class TestCalculosManuales(unittest.TestCase):
         self.assertAlmostEqual(ArbolDecisionPropio._gini(y), 11/18)
         self.assertAlmostEqual(ArbolDecisionPropio._entropy(y), impureza_manual(y, "entropy"))
 
+    def test_cuatro_clases_equiprobables(self):
+        y = np.array([0, 0, 1, 1, 2, 2, 3, 3])
+        # Cada clase tiene probabilidad 1/4. Por tanto, Gini = 1 - 4(1/4)^2
+        # y la entropía es -4(1/4) log2(1/4) = 2 bits.
+        self.assertAlmostEqual(ArbolDecisionPropio._gini(y), 0.75)
+        self.assertAlmostEqual(ArbolDecisionPropio._entropy(y), 2.0)
+
     def test_reduccion_ponderada(self):
         izq = np.array([0, 0, 0])
         der = np.array([0, 1, 1, 1, 2])
