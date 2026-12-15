@@ -1,15 +1,15 @@
 {
-  "fecha_utc": "2026-12-14T16:22:30.540355+00:00",
+  "fecha_utc": "2026-12-15T12:42:21.920607+00:00",
   "python": "3.11.0",
   "numpy": "2.4.6",
   "pandas": "3.1.2",
   "scikit_learn": "1.9.1",
-  "pruebas_ejecutadas": 64,
+  "pruebas_ejecutadas": 74,
   "fallos": 0,
   "errores": 0,
   "omitidas": 0,
   "fallos_esperados": 0,
   "exitos_inesperados": 0,
-  "duracion_segundos": 0.7438635000144131,
+  "duracion_segundos": 0.7439231000025757,
   "exitoso": true
 }

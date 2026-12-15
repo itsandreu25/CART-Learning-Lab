@@ -1,3 +1,8 @@
+test_cuatro_clases_equiprobables (test_calculos_manuales.TestCalculosManuales.test_cuatro_clases_equiprobables) ... ok
+test_nodo_equilibrado (test_calculos_manuales.TestCalculosManuales.test_nodo_equilibrado) ... ok
+test_nodo_puro (test_calculos_manuales.TestCalculosManuales.test_nodo_puro) ... ok
+test_reduccion_ponderada (test_calculos_manuales.TestCalculosManuales.test_reduccion_ponderada) ... ok
+test_tres_clases_desbalanceadas (test_calculos_manuales.TestCalculosManuales.test_tres_clases_desbalanceadas) ... ok
 test_arbol_completo (test_construccion.TestConstruccion.test_arbol_completo) ... ok
 test_datos_invalidos (test_construccion.TestConstruccion.test_datos_invalidos) ... ok
 test_entropia (test_construccion.TestConstruccion.test_entropia) ... ok
@@ -18,6 +23,12 @@ test_ganancia_cero (test_divisiones.TestDivisiones.test_ganancia_cero) ... ok
 test_mejor_division_entropia (test_divisiones.TestDivisiones.test_mejor_division_entropia) ... ok
 test_mejor_division_gini (test_divisiones.TestDivisiones.test_mejor_division_gini) ... ok
 test_min_samples_leaf (test_divisiones.TestDivisiones.test_min_samples_leaf) ... ok
+test_candidatos_raiz (test_ejemplo_definitivo.TestEjemploDefinitivo.test_candidatos_raiz) ... ok
+test_divisiones_y_ganancias (test_ejemplo_definitivo.TestEjemploDefinitivo.test_divisiones_y_ganancias) ... ok
+test_estructura_y_parametros (test_ejemplo_definitivo.TestEjemploDefinitivo.test_estructura_y_parametros) ... ok
+test_frontera_umbral_raiz (test_ejemplo_definitivo.TestEjemploDefinitivo.test_frontera_umbral_raiz)
+Comprueba que un punto en el umbral exacto x0 = 3.5 va a la izquierda (x0 <= 3.5). ... ok
+test_predicciones_y_punto_nuevo (test_ejemplo_definitivo.TestEjemploDefinitivo.test_predicciones_y_punto_nuevo) ... ok
 test_arbol_sin_divisiones (test_explicabilidad.TestExplicabilidad.test_arbol_sin_divisiones) ... ok
 test_consistencia_estructura (test_explicabilidad.TestExplicabilidad.test_consistencia_estructura) ... ok
 test_estadisticas (test_explicabilidad.TestExplicabilidad.test_estadisticas) ... ok
@@ -64,6 +75,6 @@ test_umbral_igual (test_prediccion.TestPrediccion.test_umbral_igual) ... ok
 test_valores_no_finitos (test_prediccion.TestPrediccion.test_valores_no_finitos) ... ok
 
 ----------------------------------------------------------------------
-Ran 64 tests in 0.744s
+Ran 74 tests in 0.744s
 
 OK
