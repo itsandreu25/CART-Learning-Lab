@@ -140,5 +140,3 @@ La implementación está orientada a clasificación con características numéri
 
 - [Manual del simulador](documentacion/manual_simulador.md)
 - [Guía de demostración](documentacion/guia_demo_defensa.md)
-
-El informe LaTeX y la presentación se incorporarán al cierre del trabajo grupal. Este repositorio es un proyecto académico; no se declara una licencia de redistribución hasta que el equipo acuerde una.
