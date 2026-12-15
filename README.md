@@ -87,8 +87,20 @@ En Iris, el simulador entrena con dos características seleccionadas para mostra
 python -m unittest discover -s tests -v
 python -m experimentos.verificar_modelo
 ```
+El segundo comando genera los reportes en `resultados/verificacion/`.
+La verificación final, realizada el 15 de diciembre de 2026,
+registró 74 pruebas automatizadas sin fallos, errores ni
+omisiones. Estas incluyen las pruebas de la implementación
+original y las incorporadas por los integrantes 2 y 3.
 
-El segundo comando genera los reportes en `resultados/verificacion/`. La verificación inicial registró 64 pruebas sin fallos ni errores. El ejemplo definitivo del informe debe contrastarse por separado con sus datos exactos antes de cerrar la entrega.
+El ejemplo matemático definitivo del informe se contrastó
+mediante `tests/test_ejemplo_definitivo.py`, verificando las
+divisiones candidatas, las ganancias de impureza, la estructura
+del árbol, los parámetros aprendidos y las predicciones.
+
+Las 16 comparaciones del ejemplo provisional se mantienen
+como evidencia adicional de las pruebas realizadas durante
+el desarrollo del modelo.
 
 ### Experimentos reproducibles
 
