@@ -1,0 +1,37 @@
+\subsection{Roles y aportes de los integrantes}
+
+El trabajo se distribuyó entre seis integrantes, considerando los componentes obligatorios de la investigación y las responsabilidades de coordinación, metodología, implementación, verificación, experimentación, simulación y documentación.
+
+\begin{itemize}
+    \item \textbf{Anthony Fabricio Miranda Sinaluisa:} coordinación y documentación, descripción y usos del algoritmo CART, introducción, objetivos, resumen, abstract y anexo. Comprobación práctica del funcionamiento del modelo con Iris mediante la comparación de dos profundidades máximas.
+
+    \item \textbf{Carlos David Basantes Valdiviezo:} fundamento matemático de los criterios de impureza y ganancia de información, metodología CRISP-ML(Q), preparación de datos y diseño experimental.
+
+    \item \textbf{Juan Carlos López Cepeda:} fundamento del algoritmo CART, desarrollo del ejemplo matemático, verificación de la implementación, pruebas unitarias y conteo de parámetros.
+
+    \item \textbf{Anahí Micaela Quispillo Heredia:} investigación sobre sesgo, varianza, sobreajuste, poda y generalización. Desarrollo de las conclusiones, limitaciones y trabajo futuro.
+
+    \item \textbf{Alejandro Sebastián Salazar Mantilla:} estudio de las probabilidades en las hojas, parámetros aprendidos, análisis de los cinco experimentos y discusión de los resultados.
+
+    \item \textbf{Andrea Gabriela Astudillo Dávalos:} implementación desde cero del algoritmo CART, preparación de los recursos prácticos, ejecución experimental, pruebas, notebooks y desarrollo del simulador interactivo CART Learning Lab. Coordinación de la integración del repositorio.
+\end{itemize}
+
+\subsection{Coordinación y reproducibilidad}
+
+La documentación del informe se organizó mediante archivos LaTeX independientes en CoCalc. Para el desarrollo práctico y el registro de las contribuciones individuales se empleó un repositorio compartido en GitHub, con ramas independientes para revisar e integrar los aportes.
+
+Las dependencias y sus versiones se encuentran registradas en el archivo \texttt{requirements.txt}. Los experimentos grupales emplean las semillas 42, 123, 202, 340 y 999 para facilitar la reproducción de los resultados.
+
+El simulador interactivo se ejecuta desde la carpeta principal del proyecto, una vez instaladas las dependencias, mediante el siguiente comando:
+
+\begin{verbatim}
+python -m streamlit run simulador/app.py
+\end{verbatim}
+
+Cada integrante debe conocer el funcionamiento del algoritmo, interpretar sus resultados y explicar las modificaciones realizadas.
+
+\subsection{Recursos del proyecto}
+
+\noindent\textbf{Repositorio GitHub:}
+
+\url{https://github.com/itsandreu25/CART-Learning-Lab}
